@@ -33,6 +33,23 @@ export type FirebaseConfigResult =
       invalidReason?: string;
     };
 
+/**
+ * Centralized public Firebase Web App configuration for Academic Planner
+ * (Firebase project: planner-a9922).
+ *
+ * Only non-secret public client identifiers are stored here. Server-side
+ * credentials (service accounts, Admin SDK private keys) must never be placed
+ * in frontend code. Firebase Analytics is intentionally omitted in Phase 1.
+ */
+export const DEFAULT_FIREBASE_WEB_CONFIG: Readonly<FirebaseWebConfig> = {
+  apiKey: 'AIzaSyDhlYPAJTFcwFIvT3JLj7LfYBwGZ0MUqaA',
+  authDomain: 'planner-a9922.firebaseapp.com',
+  projectId: 'planner-a9922',
+  storageBucket: 'planner-a9922.firebasestorage.app',
+  messagingSenderId: '767161626512',
+  appId: '1:767161626512:web:a63d57c0f88eda54dd0d15',
+} as const;
+
 const ENV_KEY_TO_CONFIG_FIELD: Record<FirebaseEnvKey, keyof FirebaseWebConfig> = {
   VITE_FIREBASE_API_KEY: 'apiKey',
   VITE_FIREBASE_AUTH_DOMAIN: 'authDomain',
@@ -53,23 +70,20 @@ function isPlaceholderValue(value: string): boolean {
   );
 }
 
-export function readFirebaseConfig(
-  env?: Record<string, string | undefined>,
+export function validateFirebaseConfig(
+  rawConfig: Partial<Record<keyof FirebaseWebConfig, unknown>>,
 ): FirebaseConfigResult {
-  const sourceEnv =
-    env ?? (import.meta.env as unknown as Record<string, string | undefined>);
-
   const missingKeys: FirebaseEnvKey[] = [];
   const resolved: Partial<FirebaseWebConfig> = {};
 
   for (const key of REQUIRED_FIREBASE_ENV_KEYS) {
-    const rawValue = sourceEnv[key];
+    const field = ENV_KEY_TO_CONFIG_FIELD[key];
+    const rawValue = rawConfig[field];
     const trimmed = typeof rawValue === 'string' ? rawValue.trim() : '';
     if (!trimmed || isPlaceholderValue(trimmed)) {
       missingKeys.push(key);
       continue;
     }
-    const field = ENV_KEY_TO_CONFIG_FIELD[key];
     resolved[field] = trimmed;
   }
 
@@ -85,7 +99,7 @@ export function readFirebaseConfig(
     return {
       configured: false,
       missingKeys: [],
-      invalidReason: `VITE_FIREBASE_PROJECT_ID ต้องเป็น "${EXPECTED_FIREBASE_PROJECT_ID}" (พบ "${config.projectId}")`,
+      invalidReason: `Firebase projectId ต้องเป็น "${EXPECTED_FIREBASE_PROJECT_ID}" (พบ "${config.projectId}")`,
     };
   }
 
@@ -93,6 +107,31 @@ export function readFirebaseConfig(
     configured: true,
     config,
   };
+}
+
+export function readFirebaseConfig(
+  env?: Record<string, string | undefined>,
+  fallbackConfig: Readonly<FirebaseWebConfig> | null = DEFAULT_FIREBASE_WEB_CONFIG,
+): FirebaseConfigResult {
+  const sourceEnv =
+    env ?? (import.meta.env as unknown as Record<string, string | undefined>);
+
+  const candidate: Partial<Record<keyof FirebaseWebConfig, unknown>> = {};
+
+  for (const key of REQUIRED_FIREBASE_ENV_KEYS) {
+    const field = ENV_KEY_TO_CONFIG_FIELD[key];
+    const rawEnvValue = sourceEnv[key];
+    const trimmedEnv =
+      typeof rawEnvValue === 'string' ? rawEnvValue.trim() : '';
+
+    if (trimmedEnv && !isPlaceholderValue(trimmedEnv)) {
+      candidate[field] = trimmedEnv;
+    } else if (fallbackConfig) {
+      candidate[field] = fallbackConfig[field];
+    }
+  }
+
+  return validateFirebaseConfig(candidate);
 }
 
 export function getFirebaseApp(): FirebaseApp | null {

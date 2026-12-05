@@ -352,7 +352,7 @@ export function AccountAuthCard() {
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <div className="space-y-1.5 text-xs leading-relaxed text-ink-secondary">
                 <p className="text-sm font-medium text-ink-primary">
-                  ยังไม่ได้ตั้งค่าการเชื่อมต่อ Firebase Web App สำหรับสภาพแวดล้อมนี้
+                  การตั้งค่า Firebase Web Configuration ยังไม่สมบูรณ์
                 </p>
                 <p>
                   คุณยังสามารถใช้งาน Academic Planner และข้อมูลทั้งหมดในเครื่อง (IndexedDB)
@@ -362,14 +362,14 @@ export function AccountAuthCard() {
                   <p className="font-medium text-rose-700">{configInvalidReason}</p>
                 ) : missingConfigKeys.length > 0 ? (
                   <p className="text-ink-muted">
-                    ตัวแปรสภาพแวดล้อมที่ต้องตั้งค่าสำหรับโปรเจกต์{' '}
+                    กรุณาตรวจสอบการกำหนดค่าของโปรเจกต์{' '}
                     <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-primary">
                       planner-a9922
+                    </code>{' '}
+                    ใน{' '}
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-primary">
+                      src/firebase/config.ts
                     </code>
-                    :{' '}
-                    <span className="font-mono text-[11px]">
-                      {missingConfigKeys.join(', ')}
-                    </span>
                   </p>
                 ) : null}
               </div>

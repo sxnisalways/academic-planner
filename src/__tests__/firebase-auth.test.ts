@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deleteApp, getApps } from 'firebase/app';
 import type { Auth, User, UserCredential } from 'firebase/auth';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const authMocks = vi.hoisted(() => {
   const mockSetCustomParameters = vi.fn();
@@ -50,6 +51,7 @@ import {
 import {
   clearRedirectResultCache,
   consumeRedirectPending,
+  DEFAULT_FIREBASE_WEB_CONFIG,
   deriveAuthStateSnapshot,
   EXPECTED_FIREBASE_PROJECT_ID,
   getFirebaseApp,
@@ -64,6 +66,7 @@ import {
   resolveGoogleRedirectResult,
   signOutFirebaseUser,
   startGoogleRedirectSignIn,
+  validateFirebaseConfig,
 } from '@/firebase';
 
 const createdDatabases: AcademicPlannerDatabase[] = [];
@@ -101,6 +104,9 @@ describe('Firebase Auth Phase 1 Integration & Local-First Protection', () => {
   });
 
   afterEach(async () => {
+    await Promise.all(getApps().map((app) => deleteApp(app)));
+    resetFirebaseAppCacheForTests();
+
     if (originalWindowDescriptor) {
       Object.defineProperty(globalThis, 'window', originalWindowDescriptor);
     } else {
@@ -115,18 +121,41 @@ describe('Firebase Auth Phase 1 Integration & Local-First Protection', () => {
     }
   });
 
-  it('validates VITE_FIREBASE_* environment variables and stays unconfigured safely without crashing', () => {
-    const emptyResult = readFirebaseConfig({});
-    expect(emptyResult.configured).toBe(false);
-    if (!emptyResult.configured) {
-      expect(emptyResult.missingKeys).toEqual([...REQUIRED_FIREBASE_ENV_KEYS]);
+  it('provides centralized planner-a9922 config by default, validates incomplete values, and initializes Firebase singleton once', () => {
+    // Default centralized runtime config works without manual env vars
+    const defaultResult = readFirebaseConfig({});
+    expect(defaultResult).toEqual({
+      configured: true,
+      config: DEFAULT_FIREBASE_WEB_CONFIG,
+    });
+    if (defaultResult.configured) {
+      expect(defaultResult.config.projectId).toBe(EXPECTED_FIREBASE_PROJECT_ID);
+      expect(defaultResult.config.authDomain).toBe('planner-a9922.firebaseapp.com');
+      expect(defaultResult.config.storageBucket).toBe(
+        'planner-a9922.firebasestorage.app',
+      );
+      expect(defaultResult.config.messagingSenderId).toBeTruthy();
+      expect(defaultResult.config.appId).toBeTruthy();
+      expect(defaultResult.config.apiKey).toBeTruthy();
     }
 
-    const wrongProjectEnv = {
-      ...createValidEnv(),
-      VITE_FIREBASE_PROJECT_ID: 'other-project',
-    };
-    const wrongProjectResult = readFirebaseConfig(wrongProjectEnv);
+    // Incomplete or placeholder configurations must not silently initialize
+    const emptyValidation = validateFirebaseConfig({});
+    expect(emptyValidation.configured).toBe(false);
+    if (!emptyValidation.configured) {
+      expect(emptyValidation.missingKeys).toEqual([...REQUIRED_FIREBASE_ENV_KEYS]);
+    }
+
+    const noFallbackEmpty = readFirebaseConfig({}, null);
+    expect(noFallbackEmpty.configured).toBe(false);
+
+    const wrongProjectResult = readFirebaseConfig(
+      {
+        ...createValidEnv(),
+        VITE_FIREBASE_PROJECT_ID: 'other-project',
+      },
+      null,
+    );
     expect(wrongProjectResult.configured).toBe(false);
     if (!wrongProjectResult.configured) {
       expect(wrongProjectResult.invalidReason).toContain(
@@ -134,29 +163,28 @@ describe('Firebase Auth Phase 1 Integration & Local-First Protection', () => {
       );
     }
 
-    const placeholderEnv = {
-      ...createValidEnv(),
-      VITE_FIREBASE_API_KEY: '<your_api_key>',
-    };
-    const placeholderResult = readFirebaseConfig(placeholderEnv);
+    const placeholderResult = readFirebaseConfig(
+      {
+        ...createValidEnv(),
+        VITE_FIREBASE_API_KEY: '<your_api_key>',
+      },
+      null,
+    );
     expect(placeholderResult.configured).toBe(false);
 
-    const validResult = readFirebaseConfig(createValidEnv());
-    expect(validResult).toEqual({
-      configured: true,
-      config: {
-        apiKey: 'AIzaSyTestPublicWebApiKeyOnly',
-        authDomain: 'planner-a9922.firebaseapp.com',
-        projectId: EXPECTED_FIREBASE_PROJECT_ID,
-        storageBucket: 'planner-a9922.firebasestorage.app',
-        messagingSenderId: '123456789012',
-        appId: '1:123456789012:web:abcdef123456',
-      },
-    });
+    // Singleton initialization guarantees a single Firebase App and Auth instance
+    const firstApp = getFirebaseApp();
+    const secondApp = getFirebaseApp();
+    expect(firstApp).not.toBeNull();
+    expect(firstApp).toBe(secondApp);
+    expect(getApps()).toHaveLength(1);
+    expect(firstApp?.options.projectId).toBe(EXPECTED_FIREBASE_PROJECT_ID);
 
-    // Without Vite env vars configured in test/runtime, singletons safely return null
-    expect(getFirebaseApp()).toBeNull();
-    expect(getFirebaseAuth()).toBeNull();
+    const fakeAuth = { app: firstApp, name: 'singleton-auth' } as unknown as Auth;
+    authMocks.getAuth.mockReturnValue(fakeAuth);
+    expect(getFirebaseAuth()).toBe(fakeAuth);
+    expect(getFirebaseAuth()).toBe(fakeAuth);
+    expect(authMocks.getAuth).toHaveBeenCalledTimes(1);
   });
 
   it('deduplicates getRedirectResult across StrictMode double mounts and resets on clearRedirectResultCache', async () => {
