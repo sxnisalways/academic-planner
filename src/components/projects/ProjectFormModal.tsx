@@ -154,7 +154,6 @@ export function ProjectFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === 'edit' ? 'แก้ไขโปรเจกต์' : 'สร้างโปรเจกต์ใหม่'}
-      subtitle="บันทึกลงใน IndexedDB ในเครื่องอัตโนมัติ"
       maxWidthClass="sm:max-w-xl"
       disableClose={isSubmitting}
     >

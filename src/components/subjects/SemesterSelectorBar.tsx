@@ -56,14 +56,9 @@ export function SemesterSelectorBar({
   return (
     <SurfaceCard padding="md">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-ink-primary sm:text-base">
-            ภาคการศึกษา
-          </h2>
-          <p className="text-xs text-ink-muted">
-            เลือกดูตามภาคเรียน ปรับภาคเรียนปัจจุบัน หรือจัดการคลังเก็บ
-          </p>
-        </div>
+        <h2 className="text-sm font-semibold text-ink-primary sm:text-base">
+          ภาคการศึกษา
+        </h2>
 
         <button
           type="button"

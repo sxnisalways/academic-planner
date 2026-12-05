@@ -34,7 +34,7 @@ export function AppShell({
                   className="h-5 w-5 animate-spin text-accent"
                   aria-hidden="true"
                 />
-                <span>กำลังเริ่มต้นฐานข้อมูลในเครื่อง (IndexedDB)...</span>
+                <span>กำลังโหลดข้อมูล...</span>
               </div>
             </SurfaceCard>
           ) : dbStatus.state === 'error' ? (
@@ -46,7 +46,7 @@ export function AppShell({
                 />
                 <div>
                   <h2 className="text-sm font-semibold text-ink-primary">
-                    ไม่สามารถเปิดฐานข้อมูล IndexedDB ได้
+                    ไม่สามารถเปิดฐานข้อมูลในเครื่องได้
                   </h2>
                   <p className="mt-1 text-sm text-ink-secondary">
                     {dbStatus.error ??

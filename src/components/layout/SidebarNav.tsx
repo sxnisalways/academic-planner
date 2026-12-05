@@ -1,4 +1,4 @@
-import { HardDrive, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useSync } from '@/hooks';
 import type { CalendarEra, DatabaseStatus, ISODateString } from '@/types';
@@ -21,26 +21,26 @@ export function SidebarNav({ todayIso, era, dbStatus }: SidebarNavProps) {
     }
     switch (status) {
       case 'syncing':
-        return { dotClass: 'bg-accent animate-pulse', label: 'กำลังซิงก์คลาวด์...' };
+        return { dotClass: 'bg-accent animate-pulse', label: 'กำลังซิงก์...' };
       case 'conflict':
         return {
           dotClass: 'bg-amber-500',
-          label: `ซิงก์: ขัดแย้ง ${conflicts.length} รายการ`,
+          label: `ขัดแย้ง ${conflicts.length} รายการ`,
         };
       case 'offline_pending':
         return {
           dotClass: 'bg-amber-500',
           label:
             pendingOutboxCount > 0
-              ? `ออฟไลน์ · รอซิงก์ ${pendingOutboxCount}`
-              : 'ออฟไลน์ (พร้อมทำงาน)',
+              ? `รอซิงก์ ${pendingOutboxCount}`
+              : 'ออฟไลน์',
         };
       case 'error':
-        return { dotClass: 'bg-rose-500', label: 'ซิงก์ขัดข้อง · ตรวจสอบ' };
+        return { dotClass: 'bg-rose-500', label: 'ซิงก์ขัดข้อง' };
       case 'synced':
-        return { dotClass: 'bg-emerald-600', label: 'ซิงก์ข้ามอุปกรณ์แล้ว' };
+        return { dotClass: 'bg-emerald-600', label: 'ซิงก์แล้ว' };
       default:
-        return { dotClass: 'bg-accent', label: 'ซิงก์ข้ามอุปกรณ์เปิดอยู่' };
+        return { dotClass: 'bg-accent', label: 'ซิงก์เปิดอยู่' };
     }
   })();
 
@@ -58,7 +58,6 @@ export function SidebarNav({ todayIso, era, dbStatus }: SidebarNavProps) {
           <p className="truncate text-sm font-semibold tracking-tight text-ink-primary">
             แพลนเนอร์การเรียน
           </p>
-          <p className="truncate text-xs text-ink-muted">Academic Planner</p>
         </div>
       </div>
 
@@ -102,25 +101,15 @@ export function SidebarNav({ todayIso, era, dbStatus }: SidebarNavProps) {
         ))}
       </nav>
 
-      {/* Local-First Status Footer (Desktop) */}
+      {/* Footer (Desktop) */}
       <div className="hidden p-3.5 lg:block">
         <div className="rounded-xl border border-border-subtle bg-surface/90 p-3.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-ink-primary">
-            <HardDrive
-              className="h-3.5 w-3.5 shrink-0 text-accent"
-              aria-hidden="true"
-            />
-            <span>
-              {dbStatus.state === 'ready'
-                ? 'บันทึกในเครื่องอัตโนมัติ'
-                : dbStatus.state === 'initializing'
-                  ? 'กำลังเตรียมฐานข้อมูล...'
-                  : 'ฐานข้อมูลขัดข้อง'}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-ink-muted">
-            {shortDate} · Asia/Bangkok
-          </p>
+          <p className="text-xs text-ink-muted">{shortDate}</p>
+          {dbStatus.state === 'error' ? (
+            <p className="mt-1 text-xs font-medium text-rose-700">
+              ฐานข้อมูลขัดข้อง
+            </p>
+          ) : null}
           {syncSummary ? (
             <NavLink
               to="/settings"

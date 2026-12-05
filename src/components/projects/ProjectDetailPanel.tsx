@@ -199,9 +199,8 @@ export function ProjectDetailPanel({
           />
         </div>
         <p className="mt-2 text-xs text-ink-muted">
-          คำนวณจากงานที่เสร็จแล้ว ({progress.completedTasks}/
-          {progress.totalTasks}) และไมล์สโตนที่เสร็จสิ้น (
-          {progress.completedMilestones}/{progress.totalMilestones})
+          งาน {progress.completedTasks}/{progress.totalTasks} · ไมล์สโตน{' '}
+          {progress.completedMilestones}/{progress.totalMilestones}
         </p>
       </div>
 
@@ -239,8 +238,7 @@ export function ProjectDetailPanel({
           {milestones.length === 0 ? (
             <EmptyState
               icon={<Flag className="h-5 w-5" aria-hidden="true" />}
-              title="ยังไม่มีไมล์สโตนในโปรเจกต์นี้"
-              description="แบ่งโปรเจกต์เป็นระยะย่อยเพื่อติดตามความคืบหน้าได้ชัดเจนขึ้น"
+              title="ยังไม่มีไมล์สโตน"
             />
           ) : (
             <ul className="space-y-2">
@@ -389,7 +387,6 @@ export function ProjectDetailPanel({
           <EmptyState
             icon={<CheckSquare className="h-5 w-5" aria-hidden="true" />}
             title="ยังไม่มีงานในโปรเจกต์นี้"
-            description="เพิ่มงานที่เกี่ยวข้องและแตกเป็นงานย่อย (Subtasks) เพื่อคำนวณความคืบหน้าอัตโนมัติ"
           />
         ) : (
           <div className="space-y-3">

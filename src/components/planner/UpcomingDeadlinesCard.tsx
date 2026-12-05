@@ -43,17 +43,12 @@ export function UpcomingDeadlinesCard({
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <CalendarClock className="h-4 w-4" aria-hidden="true" />
           </div>
-          <div>
-            <h2
-              id="upcoming-deadlines-heading"
-              className="text-base font-semibold text-ink-primary"
-            >
-              กำหนดส่งที่ใกล้ถึง
-            </h2>
-            <p className="text-xs text-ink-muted">
-              เรียงตามวันครบกำหนด (พ.ศ.)
-            </p>
-          </div>
+          <h2
+            id="upcoming-deadlines-heading"
+            className="text-base font-semibold text-ink-primary"
+          >
+            กำหนดส่งที่ใกล้ถึง
+          </h2>
         </div>
 
         <Badge tone={items.length > 0 ? 'accent' : 'neutral'}>
@@ -65,8 +60,7 @@ export function UpcomingDeadlinesCard({
         {items.length === 0 ? (
           <EmptyState
             icon={<CalendarClock className="h-5 w-5" aria-hidden="true" />}
-            title="ยังไม่มีกำหนดส่งที่ใกล้ถึง"
-            description="การบ้าน ชิ้นงาน และไมล์สโตนของโปรเจกต์ที่ใกล้ครบกำหนดจะถูกแสดงตามลำดับเวลาที่นี่"
+            title="ไม่มีกำหนดส่งที่ใกล้ถึง"
           />
         ) : (
           <ul className="space-y-2.5">

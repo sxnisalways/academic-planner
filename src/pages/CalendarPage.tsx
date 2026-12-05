@@ -27,7 +27,7 @@ import {
   TaskFormModal,
   type TaskFormPreset,
 } from '@/components/tasks';
-import { Badge, ConfirmDialog, SurfaceCard } from '@/components/ui';
+import { ConfirmDialog, SurfaceCard } from '@/components/ui';
 
 export interface CalendarPageProps {
   now: BangkokNowParts;
@@ -130,7 +130,6 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
     <div>
       <PageHeader
         title="ปฏิทิน"
-        subtitle="วันจันทร์เป็นวันแรกของสัปดาห์ · แสดงวันที่แบบพุทธศักราช (พ.ศ.)"
         trailing={
           <button
             type="button"
@@ -208,11 +207,20 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
             </div>
           </div>
 
-          {/* Legend */}
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-b border-border-subtle pb-4 text-xs text-ink-secondary">
-            <Badge tone="accent">กิจกรรม / แผนทำงาน (Scheduled)</Badge>
-            <Badge tone="peach">กำหนดส่ง (Deadline)</Badge>
-            <Badge tone="lavender">ไมล์สโตน (Milestone)</Badge>
+          {/* Minimal Legend */}
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-border-subtle pb-3.5 text-xs text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+              แผนงาน / กิจกรรม
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#ba7a61]" aria-hidden="true" />
+              กำหนดส่ง
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#7c6ca1]" aria-hidden="true" />
+              ไมล์สโตน
+            </span>
           </div>
 
           {/* Calendar Body */}

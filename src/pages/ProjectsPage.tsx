@@ -98,7 +98,6 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
     <div>
       <PageHeader
         title="โปรเจกต์"
-        subtitle="วางแผนโปรเจกต์ระยะยาว ติดตามไมล์สโตน ไทม์ไลน์ และงานย่อย"
         trailing={
           <button
             type="button"
@@ -158,11 +157,6 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
                   ? 'ยังไม่มีโปรเจกต์ที่กำลังดำเนินการ'
                   : 'ยังไม่มีโปรเจกต์ในคลังเก็บ'
               }
-              description={
-                tab === 'active'
-                  ? 'สร้างโปรเจกต์ระยะยาวเพื่อจัดการไมล์สโตน ไทม์ไลน์ และงานที่เกี่ยวข้องในที่เดียว'
-                  : 'โปรเจกต์ที่คุณเก็บเข้าคลังจะถูกเก็บรักษาไว้ที่นี่และสามารถกู้คืนได้ทุกเมื่อ'
-              }
               footer={
                 tab === 'active' ? (
                   <button
@@ -173,7 +167,7 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>สร้างโปรเจกต์แรก</span>
+                    <span>สร้างโปรเจกต์</span>
                   </button>
                 ) : undefined
               }

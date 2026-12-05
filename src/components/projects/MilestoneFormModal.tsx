@@ -89,7 +89,6 @@ export function MilestoneFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === 'edit' ? 'แก้ไขไมล์สโตน' : 'เพิ่มไมล์สโตนใหม่'}
-      subtitle="กำหนดเป้าหมายย่อยและวันครบกำหนดของโปรเจกต์"
       maxWidthClass="sm:max-w-md"
       disableClose={isSubmitting}
     >

@@ -211,7 +211,6 @@ export function TaskFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === 'edit' ? 'แก้ไขงาน / กิจกรรม' : 'สร้างงาน / กิจกรรมใหม่'}
-      subtitle="บันทึกลงใน IndexedDB ในเครื่องอัตโนมัติ"
       maxWidthClass="sm:max-w-xl"
       disableClose={isSubmitting}
     >
@@ -377,22 +376,19 @@ export function TaskFormModal({
                 htmlFor="task-form-scheduled"
                 className="block text-xs font-semibold text-ink-primary sm:text-sm"
               >
-                วันที่จัดกิจกรรม / วันวางแผนทำ
+                วันวางแผนทำ / กิจกรรม
               </label>
               {scheduledDate ? (
                 <button
                   type="button"
                   onClick={() => setScheduledDate('')}
-                  aria-label="ล้างวันที่จัดกิจกรรม / วางแผนทำ"
+                  aria-label="ล้างวันวางแผนทำ / กิจกรรม"
                   className="text-xs font-medium text-rose-700 hover:underline"
                 >
                   ล้างวันที่
                 </button>
               ) : null}
             </div>
-            <p className="mt-0.5 text-[11px] text-ink-muted">
-              เช่น วันสอบ วันเรียนแล็บ หรือวันที่ตั้งใจทำ (ไม่บังคับ)
-            </p>
             <input
               id="task-form-scheduled"
               type="date"
@@ -413,7 +409,7 @@ export function TaskFormModal({
                 htmlFor="task-form-due"
                 className="block text-xs font-semibold text-ink-primary sm:text-sm"
               >
-                วันครบกำหนดส่ง (Deadline)
+                วันครบกำหนดส่ง
               </label>
               {dueDate ? (
                 <button
@@ -426,9 +422,6 @@ export function TaskFormModal({
                 </button>
               ) : null}
             </div>
-            <p className="mt-0.5 text-[11px] text-ink-muted">
-              ใช้เฉพาะงานที่ต้องส่ง — ปล่อยว่างได้สำหรับกิจกรรมหรือวันสอบ
-            </p>
             <input
               id="task-form-due"
               type="date"

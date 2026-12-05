@@ -35,9 +35,7 @@ export function MobileHeader({ todayIso, era }: MobileHeaderProps) {
           <p className="truncate text-base font-semibold text-ink-primary">
             {activeItem.label}
           </p>
-          <p className="truncate text-xs text-ink-muted">
-            {shortDate} · Asia/Bangkok
-          </p>
+          <p className="truncate text-xs text-ink-muted">{shortDate}</p>
         </div>
 
         <NavLink

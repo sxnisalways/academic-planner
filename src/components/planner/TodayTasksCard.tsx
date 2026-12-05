@@ -65,9 +65,9 @@ export function TodayTasksCard({
             >
               {isToday ? 'งานวันนี้' : `งานวันที่ ${shortDate}`}
             </h2>
-            <p className="text-xs text-ink-muted">
-              {shortDate} · กิจกรรม / งานที่วางแผนทำหรือครบกำหนดส่งวันนี้
-            </p>
+            {isToday ? (
+              <p className="text-xs text-ink-muted">{shortDate}</p>
+            ) : null}
           </div>
         </div>
 
@@ -90,12 +90,7 @@ export function TodayTasksCard({
         {activeTasks.length === 0 && completedTasks.length === 0 ? (
           <EmptyState
             icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
-            title={
-              isToday
-                ? 'ยังไม่มีงานที่กำหนดสำหรับวันนี้'
-                : `ยังไม่มีงานในวันที่ ${shortDate}`
-            }
-            description="คุณสามารถเพิ่มงานผ่าน Quick Add ด้านบน หรือระบุวันที่จะทำ (Scheduled Date) เพื่อวางแผนงานสำหรับวันนี้"
+            title={isToday ? 'ไม่มีงานวันนี้' : 'ไม่มีงานในวันนี้'}
             footer={
               <button
                 type="button"
@@ -103,7 +98,7 @@ export function TodayTasksCard({
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-accent-soft px-4 text-xs font-medium text-accent transition-colors hover:bg-accent/15"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>เพิ่มงานในวันนี้</span>
+                <span>เพิ่มงาน</span>
               </button>
             }
           />

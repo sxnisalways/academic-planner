@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
-  CloudOff,
   Info,
   Loader2,
   LogOut,
@@ -99,41 +97,31 @@ export function AccountAuthCard() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
-            <h2
-              id="account-auth-heading"
-              className="text-base font-semibold text-ink-primary"
-            >
-              บัญชี Google และการเตรียมซิงก์ข้อมูล
-            </h2>
-            <p className="text-xs text-ink-muted">
-              เชื่อมต่อบัญชีเพื่อเตรียมความพร้อมสำหรับซิงก์ข้ามอุปกรณ์ในอนาคต
-            </p>
-          </div>
+          <h2
+            id="account-auth-heading"
+            className="text-base font-semibold text-ink-primary"
+          >
+            บัญชี Google
+          </h2>
         </div>
         <Badge tone={badgeProps.tone}>{badgeProps.label}</Badge>
       </div>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3">
         {status === 'checking' ? (
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-surface-subtle/50 p-4"
+            className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-surface-subtle/50 px-4 py-3 text-sm font-medium text-ink-primary"
           >
-            <div className="flex items-center gap-2.5 text-sm font-medium text-ink-primary">
-              <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
-              <span>กำลังตรวจสอบสถานะบัญชี Google...</span>
-            </div>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              คุณสามารถใช้งานรายการงาน รายวิชา ปฏิทิน และข้อมูลทั้งหมดในเครื่องได้ตามปกติ
-            </p>
+            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
+            <span>กำลังตรวจสอบบัญชี...</span>
           </div>
         ) : null}
 
         {status === 'signed_in' && user ? (
           <>
-            <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3.5 rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5">
                 {hasAvatarImage && user.photoURL ? (
                   <img
@@ -141,27 +129,21 @@ export function AccountAuthCard() {
                     alt={`รูปโปรไฟล์ของ ${displayName}`}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarLoadFailed(true)}
-                    className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full border border-border object-cover"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent/25 bg-accent-soft text-base font-semibold text-accent"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/25 bg-accent-soft text-base font-semibold text-accent"
                   >
                     {avatarInitial}
                   </div>
                 )}
 
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate text-sm font-semibold text-ink-primary">
-                      {displayName}
-                    </p>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      <span>เชื่อมต่อแล้ว</span>
-                    </span>
-                  </div>
+                  <p className="truncate text-sm font-semibold text-ink-primary">
+                    {displayName}
+                  </p>
                   <p className="mt-0.5 truncate text-xs text-ink-secondary">
                     {email}
                   </p>
@@ -201,34 +183,17 @@ export function AccountAuthCard() {
                 </button>
               </div>
             ) : null}
-
-            <div className="flex items-start gap-2.5 rounded-xl border border-border-subtle bg-surface-subtle/45 px-4 py-3 text-xs leading-relaxed text-ink-secondary">
-              <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <div>
-                <p className="font-medium text-ink-primary">
-                  การซิงก์ข้อมูลบนคลาวด์ยังไม่เปิดใช้งานในระยะนี้
-                </p>
-                <p className="mt-0.5 text-ink-muted">
-                  ข้อมูลงาน รายวิชา โปรเจกต์ และการตั้งค่าทั้งหมดยังคงจัดเก็บในเครื่องของคุณ (IndexedDB)
-                  เท่านั้น และจะไม่มีการลบหรือเปลี่ยนแปลงเมื่อออกจากระบบ
-                </p>
-              </div>
-            </div>
           </>
         ) : null}
 
         {status === 'signed_out' ? (
           <>
-            <div className="rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4">
-              <p className="text-sm font-medium text-ink-primary">
-                เตรียมบัญชี Google สำหรับการซิงก์ข้อมูลข้ามอุปกรณ์ในอนาคต
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                ข้อมูลเดิม งาน รายวิชา และโปรเจกต์ทั้งหมดของคุณยังคงจัดเก็บอยู่ในเครื่องนี้
-                (IndexedDB) และจะไม่ถูกอัปโหลดขึ้นคลาวด์ในระยะนี้
+            <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-ink-secondary">
+                เข้าสู่ระบบเพื่อซิงก์ข้อมูลข้ามอุปกรณ์
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   disabled={isBusy}
@@ -242,7 +207,7 @@ export function AccountAuthCard() {
                   )}
                   <span>
                     {isBusy
-                      ? 'กำลังเปิดหน้าเข้าสู่ระบบ Google...'
+                      ? 'กำลังเข้าสู่ระบบ...'
                       : 'เข้าสู่ระบบด้วย Google'}
                   </span>
                 </button>
@@ -254,7 +219,7 @@ export function AccountAuthCard() {
                     onClick={() => void signInWithGooglePopup()}
                     className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-subtle bg-surface-subtle px-4 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    ลองผ่านหน้าต่างป๊อปอัป (สำรอง)
+                    เข้าสู่ระบบผ่านป๊อปอัป
                   </button>
                 ) : null}
               </div>
@@ -297,10 +262,7 @@ export function AccountAuthCard() {
                 </p>
                 <p>
                   {error?.message ??
-                    'ไม่สามารถตรวจสอบสถานะบัญชีได้ในขณะนี้ กรุณาลองใหม่อีกครั้งเมื่อเครือข่ายพร้อม'}
-                </p>
-                <p className="text-rose-700/90">
-                  ข้อมูลทั้งหมดในเครื่อง (IndexedDB) ยังคงปลอดภัยและใช้งานทุกหน้าได้ตามปกติ
+                    'ไม่สามารถตรวจสอบสถานะบัญชีได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง'}
                 </p>
               </div>
             </div>
@@ -339,7 +301,7 @@ export function AccountAuthCard() {
                   onClick={() => void signInWithGooglePopup()}
                   className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  ลองผ่านหน้าต่างป๊อปอัป (สำรอง)
+                  เข้าสู่ระบบผ่านป๊อปอัป
                 </button>
               ) : null}
             </div>
@@ -350,25 +312,17 @@ export function AccountAuthCard() {
           <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface-subtle/50 p-4">
             <div className="flex items-start gap-2.5">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <div className="space-y-1.5 text-xs leading-relaxed text-ink-secondary">
+              <div className="space-y-1 text-xs leading-relaxed text-ink-secondary">
                 <p className="text-sm font-medium text-ink-primary">
-                  การตั้งค่า Firebase Web Configuration ยังไม่สมบูรณ์
-                </p>
-                <p>
-                  คุณยังสามารถใช้งาน Academic Planner และข้อมูลทั้งหมดในเครื่อง (IndexedDB)
-                  ได้ครบถ้วนโดยไม่ต้องเข้าสู่ระบบ
+                  การตั้งค่า Firebase ยังไม่สมบูรณ์
                 </p>
                 {configInvalidReason ? (
                   <p className="font-medium text-rose-700">{configInvalidReason}</p>
                 ) : missingConfigKeys.length > 0 ? (
                   <p className="text-ink-muted">
-                    กรุณาตรวจสอบการกำหนดค่าของโปรเจกต์{' '}
+                    ตรวจสอบการตั้งค่าของโปรเจกต์{' '}
                     <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-primary">
                       planner-a9922
-                    </code>{' '}
-                    ใน{' '}
-                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-primary">
-                      src/firebase/config.ts
                     </code>
                   </p>
                 ) : null}

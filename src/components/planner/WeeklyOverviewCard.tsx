@@ -40,15 +40,12 @@ export function WeeklyOverviewCard({
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <CalendarRange className="h-4 w-4" aria-hidden="true" />
           </div>
-          <div>
-            <h2
-              id="weekly-overview-heading"
-              className="text-base font-semibold text-ink-primary"
-            >
-              ภาพรวมรายสัปดาห์
-            </h2>
-            <p className="text-xs text-ink-muted">เริ่มต้นวันจันทร์ – อาทิตย์</p>
-          </div>
+          <h2
+            id="weekly-overview-heading"
+            className="text-base font-semibold text-ink-primary"
+          >
+            รายสัปดาห์
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">

@@ -141,7 +141,6 @@ export function SemesterFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === 'edit' ? 'แก้ไขภาคการศึกษา' : 'เพิ่มภาคการศึกษาใหม่'}
-      subtitle="ใช้ปีพุทธศักราช (พ.ศ.) และเก็บข้อมูลลงใน IndexedDB อัตโนมัติ"
       disableClose={isSubmitting}
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">

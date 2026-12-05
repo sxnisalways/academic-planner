@@ -137,7 +137,6 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
     <div>
       <PageHeader
         title="งานทั้งหมด"
-        subtitle="รวบรวมการบ้าน รายงาน สอบ กิจกรรม และงานย่อย พร้อมค้นหาและกรองตามรายวิชาได้ทันที"
         trailing={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="neutral">{filteredTasks.length} รายการ</Badge>
@@ -515,11 +514,6 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                   ? 'ยังไม่มีงานที่บันทึกไว้'
                   : 'ไม่พบงานที่ตรงกับเงื่อนไขที่เลือก'
               }
-              description={
-                data.tasks.length === 0
-                  ? 'เริ่มต้นเพิ่มการบ้าน รายงาน สอบ หรือกิจกรรมต่างๆ เพื่อติดตามกำหนดส่งทั้งหมดได้ที่นี่'
-                  : 'ลองปรับเปลี่ยนรายวิชา คำค้นหา หรือล้างตัวกรองเพื่อดูงานทั้งหมด'
-              }
               footer={
                 hasActiveFilters ? (
                   <button
@@ -537,7 +531,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>เพิ่มงานแรก</span>
+                    <span>เพิ่มงาน</span>
                   </button>
                 )
               }

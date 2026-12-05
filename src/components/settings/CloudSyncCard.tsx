@@ -1,6 +1,5 @@
 import {
   AlertTriangle,
-  CheckCircle2,
   Cloud,
   Loader2,
   PauseCircle,
@@ -13,7 +12,7 @@ import { useAuth, useSync } from '@/hooks';
 import { MIGRATION_TABLE_LABELS_TH } from '@/migration';
 import type { SyncConflictRecord, SyncStatus } from '@/sync';
 import type { CalendarEra } from '@/types';
-import { cn, formatThaiDate, getBangkokNowParts } from '@/utils';
+import { formatThaiDate, getBangkokNowParts } from '@/utils';
 
 export interface CloudSyncCardProps {
   era: CalendarEra;
@@ -31,13 +30,6 @@ function formatThaiTimestamp(isoTimestamp: string, era: CalendarEra): string {
   return `${dateText} เวลา ${hh}:${mm} น.`;
 }
 
-function formatShortDeviceId(deviceId: string): string {
-  if (deviceId.length <= 14) {
-    return deviceId;
-  }
-  return `${deviceId.slice(0, 8)}...${deviceId.slice(-4)}`;
-}
-
 function getSyncBadgeProps(
   enabled: boolean,
   status: SyncStatus,
@@ -45,23 +37,22 @@ function getSyncBadgeProps(
   conflictCount: number,
 ): { tone: 'neutral' | 'accent' | 'sage' | 'butter' | 'rose'; label: string } {
   if (!enabled || status === 'disabled') {
-    return { tone: 'neutral', label: 'ยังไม่เปิดใช้งาน' };
+    return { tone: 'neutral', label: 'ปิดอยู่' };
   }
   switch (status) {
     case 'syncing':
       return { tone: 'accent', label: 'กำลังซิงก์...' };
     case 'conflict':
-      return { tone: 'butter', label: `พบขัดแย้ง (${conflictCount})` };
+      return { tone: 'butter', label: `ขัดแย้ง (${conflictCount})` };
     case 'offline_pending':
       return {
         tone: 'butter',
-        label:
-          pendingCount > 0 ? `ออฟไลน์ · รอส่ง ${pendingCount}` : 'ออฟไลน์',
+        label: pendingCount > 0 ? `รอซิงก์ ${pendingCount}` : 'ออฟไลน์',
       };
     case 'error':
       return { tone: 'rose', label: 'ซิงก์ขัดข้อง' };
     case 'synced':
-      return { tone: 'sage', label: 'ซิงก์ล่าสุดแล้ว' };
+      return { tone: 'sage', label: 'ซิงก์แล้ว' };
     case 'idle':
     default:
       return { tone: 'accent', label: 'พร้อมซิงก์' };
@@ -78,7 +69,7 @@ function formatConflictSidePreview(
     side === 'local' ? conflict.localRecord : conflict.remoteRecord;
 
   if (deleted || !record) {
-    return '(รายการนี้ถูกลบแล้ว)';
+    return '(ถูกลบแล้ว)';
   }
 
   if (conflict.differingFields.length > 0 && !conflict.differingFields.includes('_deleted')) {
@@ -98,13 +89,11 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
     status,
     isSyncing,
     isOnline,
-    deviceId,
     lastSyncedAt,
     pendingOutboxCount,
     conflicts,
     resolvingConflictKey,
     error,
-    lastCycleSummary,
     enableSync,
     disableSync,
     syncNow,
@@ -112,8 +101,12 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
     clearError,
   } = useSync();
 
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
   const badge = getSyncBadgeProps(
-    isAuthenticated && enabled,
+    enabled,
     status,
     pendingOutboxCount,
     conflicts.length,
@@ -126,118 +119,58 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <Cloud className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
-            <h2
-              id="cloud-sync-heading"
-              className="text-base font-semibold text-ink-primary"
-            >
-              ซิงก์ข้อมูลข้ามอุปกรณ์อัตโนมัติ (Phase 3)
-            </h2>
-            <p className="text-xs text-ink-muted">
-              ซิงก์สองทางแบบ Offline-First ระหว่าง iPhone, iPad และคอมพิวเตอร์พร้อมจัดการ Conflict
-            </p>
-          </div>
+          <h2
+            id="cloud-sync-heading"
+            className="text-base font-semibold text-ink-primary"
+          >
+            ซิงก์ข้ามอุปกรณ์
+          </h2>
         </div>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
 
-      <div className="mt-5 space-y-4">
-        {!isAuthenticated || !user ? (
-          <div className="rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4 text-xs leading-relaxed text-ink-secondary">
-            <p className="text-sm font-medium text-ink-primary">
-              ต้องเข้าสู่ระบบด้วย Google ก่อนเปิดใช้งานซิงก์ข้ามอุปกรณ์
+      <div className="mt-4 space-y-3.5">
+        {!enabled ? (
+          <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-secondary">
+              ซิงก์ข้อมูลระหว่างอุปกรณ์ของคุณอัตโนมัติ
             </p>
-            <p className="mt-1">
-              เมื่อเข้าสู่ระบบแล้ว คุณสามารถเปิดใช้งานซิงก์อัตโนมัติระหว่างอุปกรณ์ได้ในส่วนนี้
-              โดยข้อมูลทั้งหมดในเครื่อง (IndexedDB) ยังคงใช้งานแบบออฟไลน์ได้ตลอดเวลา
-            </p>
-          </div>
-        ) : !enabled ? (
-          <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface-subtle/40 p-4">
-            <div className="space-y-1 text-xs leading-relaxed text-ink-secondary">
-              <p className="text-sm font-medium text-ink-primary">
-                พร้อมเปิดใช้งานซิงก์ข้ามอุปกรณ์สำหรับบัญชี {user.email ?? 'Google'}
-              </p>
-              <p>
-                ระบบจะอัปเดตข้อมูลทั้งสองทางอัตโนมัติ เก็บคิวงานที่แก้ตอนออฟไลน์ (Outbox),
-                รองรับการลบข้ามเครื่องอย่างปลอดภัย (Tombstones) และจัดการกรณี{' '}
-                <code className="font-mono">app-settings</code>{' '}
-                ต่างกันเฉพาะเวลาให้โดยอัตโนมัติ ส่วนการแก้ไขชนกันจริงจะให้คุณเลือกเก็บฝั่งที่ต้องการได้เสมอ
-              </p>
-            </div>
 
             <button
               type="button"
               disabled={isSyncing}
               onClick={() => void enableSync()}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-accent-hover disabled:opacity-60"
             >
               <Cloud className="h-4 w-4" aria-hidden="true" />
-              <span>เปิดใช้งานซิงก์ข้ามอุปกรณ์</span>
+              <span>เปิดซิงก์อัตโนมัติ</span>
             </button>
           </div>
         ) : (
           <>
-            {/* Enabled metrics & controls */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <div className="rounded-xl border border-border-subtle bg-surface-subtle/50 px-3.5 py-2.5 text-xs">
-                <span className="block text-ink-muted">ซิงก์ล่าสุด</span>
-                <span className="mt-0.5 block font-medium text-ink-primary">
+            {/* Compact Status Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-subtle/45 px-4 py-2.5 text-xs">
+              <span className="text-ink-secondary">
+                ซิงก์ล่าสุด:{' '}
+                <strong className="font-medium text-ink-primary">
                   {lastSyncedAt
                     ? formatThaiTimestamp(lastSyncedAt, era)
                     : 'กำลังเริ่มต้น...'}
-                </span>
-              </div>
-              <div className="rounded-xl border border-border-subtle bg-surface-subtle/50 px-3.5 py-2.5 text-xs">
-                <span className="block text-ink-muted">รอส่งขึ้นคลาวด์</span>
-                <span className="mt-0.5 block font-mono text-sm font-semibold text-ink-primary">
-                  {pendingOutboxCount}
-                </span>
-              </div>
-              <div className="rounded-xl border border-border-subtle bg-surface-subtle/50 px-3.5 py-2.5 text-xs">
-                <span className="block text-ink-muted">รายการขัดแย้ง</span>
-                <span
-                  className={cn(
-                    'mt-0.5 block font-mono text-sm font-semibold',
-                    conflicts.length > 0 ? 'text-rose-700' : 'text-ink-primary',
-                  )}
-                >
-                  {conflicts.length}
-                </span>
-              </div>
-              <div className="rounded-xl border border-border-subtle bg-surface-subtle/50 px-3.5 py-2.5 text-xs">
-                <span className="block text-ink-muted">อุปกรณ์นี้</span>
-                <span className="mt-0.5 block font-mono text-xs font-medium text-ink-primary">
-                  {formatShortDeviceId(deviceId)}
-                </span>
-              </div>
+                </strong>
+              </span>
+              {pendingOutboxCount > 0 ? (
+                <Badge tone="butter">รอส่ง {pendingOutboxCount}</Badge>
+              ) : null}
             </div>
 
             {!isOnline ? (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/75 px-4 py-3 text-xs text-amber-900"
+                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/75 px-3.5 py-2.5 text-xs text-amber-900"
               >
-                <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  ขณะนี้อุปกรณ์กำลังออฟไลน์ — การเพิ่ม แก้ไข หรือลบข้อมูลยังคงบันทึกในเครื่องและเข้าคิวรอส่ง
-                  ({pendingOutboxCount} รายการ) เมื่อกลับมาออนไลน์ระบบจะซิงก์ให้อัตโนมัติ
-                </span>
-              </div>
-            ) : null}
-
-            {lastCycleSummary?.autoAlignedSettings ? (
-              <div
-                role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-accent/25 bg-accent-soft/40 px-4 py-3 text-xs text-ink-secondary"
-              >
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <span>
-                  ปรับเวลาบันทึกของ <code className="font-mono">app-settings</code>{' '}
-                  ให้ตรงกับบนคลาวด์โดยอัตโนมัติเรียบร้อยแล้ว (ค่าการตั้งค่าทั้งหมดตรงกัน 100%)
+                  ออฟไลน์ · รอซิงก์ {pendingOutboxCount} รายการเมื่อกลับมาออนไลน์
                 </span>
               </div>
             ) : null}
@@ -276,7 +209,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                 ) : (
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 )}
-                <span>{isSyncing ? 'กำลังซิงก์ข้อมูล...' : 'ซิงก์ตอนนี้'}</span>
+                <span>{isSyncing ? 'กำลังซิงก์...' : 'ซิงก์ตอนนี้'}</span>
               </button>
 
               <button
@@ -286,7 +219,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-60"
               >
                 <PauseCircle className="h-4 w-4" aria-hidden="true" />
-                <span>หยุดพักซิงก์อัตโนมัติ</span>
+                <span>ปิดซิงก์</span>
               </button>
             </div>
 
@@ -304,10 +237,10 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                   />
                   <div>
                     <p className="text-sm font-semibold">
-                      พบข้อมูลที่แก้ไขชนกันระหว่างอุปกรณ์ ({conflicts.length} รายการ)
+                      พบข้อมูลขัดแย้ง ({conflicts.length} รายการ)
                     </p>
                     <p className="mt-0.5 leading-relaxed">
-                      เพื่อป้องกันข้อมูลสูญหาย กรุณาเลือกฝั่งที่ต้องการเก็บเป็นข้อมูลหลักในแต่ละรายการ
+                      เลือกฝั่งที่ต้องการเก็บเป็นข้อมูลหลัก
                     </p>
                   </div>
                 </div>
@@ -324,11 +257,8 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                       >
                         <div>
                           <p className="font-semibold text-ink-primary">
-                            {MIGRATION_TABLE_LABELS_TH[conflict.table]} ({conflict.table}) ·{' '}
-                            {conflict.displayLabel}{' '}
-                            <code className="font-mono text-[11px] text-ink-muted">
-                              [{conflict.recordId}]
-                            </code>
+                            {MIGRATION_TABLE_LABELS_TH[conflict.table]} ·{' '}
+                            {conflict.displayLabel}
                           </p>
                           <p className="mt-0.5 text-ink-secondary">
                             {isDeleteEditConflict
@@ -342,7 +272,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <div className="rounded-lg bg-surface-subtle/60 p-2.5">
                             <span className="block font-medium text-ink-primary">
-                              ในเครื่องนี้ (Local)
+                              ในเครื่องนี้
                             </span>
                             <pre className="mt-1 max-h-28 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-ink-secondary">
                               {formatConflictSidePreview(conflict, 'local')}
@@ -351,7 +281,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
 
                           <div className="rounded-lg bg-surface-subtle/60 p-2.5">
                             <span className="block font-medium text-ink-primary">
-                              บนคลาวด์ (Firestore)
+                              บนคลาวด์
                             </span>
                             <pre className="mt-1 max-h-28 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-ink-secondary">
                               {formatConflictSidePreview(conflict, 'remote')}
@@ -373,7 +303,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                           >
                             {isBusy
                               ? 'กำลังบันทึก...'
-                              : 'เก็บข้อมูลในเครื่อง (ส่งขึ้นคลาวด์)'}
+                              : 'ใช้ข้อมูลในเครื่องนี้'}
                           </button>
                           <button
                             type="button"
@@ -388,7 +318,7 @@ export function CloudSyncCard({ era }: CloudSyncCardProps) {
                           >
                             {isBusy
                               ? 'กำลังบันทึก...'
-                              : 'ใช้ข้อมูลบนคลาวด์ (อัปเดตลงเครื่อง)'}
+                              : 'ใช้ข้อมูลบนคลาวด์'}
                           </button>
                         </div>
                       </li>

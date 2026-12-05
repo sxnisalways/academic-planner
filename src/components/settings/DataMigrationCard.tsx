@@ -249,7 +249,7 @@ export function DataMigrationCard({ counts, era }: DataMigrationCardProps) {
               ย้ายข้อมูลเริ่มต้นขึ้นคลาวด์ (Firestore)
             </h2>
             <p className="text-xs text-ink-muted">
-              คัดลอกข้อมูลจากเครื่องไปยังบัญชีของคุณเมื่อสั่งงานด้วยตนเองเท่านั้น (Phase 2)
+              คัดลอกข้อมูลจากเครื่องไปยังคลาวด์ด้วยตนเอง
             </p>
           </div>
         </div>

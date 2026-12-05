@@ -55,17 +55,12 @@ export function QuickAddTaskCard({
   return (
     <SurfaceCard padding="md" aria-labelledby="quick-add-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2
-            id="quick-add-heading"
-            className="text-sm font-semibold text-ink-primary sm:text-base"
-          >
-            เพิ่มงานด่วน (Quick Add)
-          </h2>
-          <p className="text-xs text-ink-muted">
-            กรอกชื่องาน รายวิชา กำหนดส่ง และความสำคัญ แล้วกดเพิ่มได้ทันที
-          </p>
-        </div>
+        <h2
+          id="quick-add-heading"
+          className="text-sm font-semibold text-ink-primary sm:text-base"
+        >
+          เพิ่มงานด่วน
+        </h2>
 
         <button
           type="button"
@@ -80,13 +75,13 @@ export function QuickAddTaskCard({
           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-subtle px-3 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>ตัวเลือกเพิ่มเติม</span>
+          <span>เพิ่มเติม</span>
         </button>
       </div>
 
       <form
         onSubmit={(e) => void handleQuickAdd(e)}
-        className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12"
+        className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12"
       >
         <div className="sm:col-span-2 lg:col-span-4">
           <label htmlFor="quick-add-title" className="sr-only">

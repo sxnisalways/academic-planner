@@ -211,10 +211,10 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
   };
 
   const pageSubtitle = currentSemester
-    ? `ภาคเรียนปัจจุบัน: ${currentSemester.name}${
+    ? `${currentSemester.name}${
         currentSemesterDateRange ? ` · ${currentSemesterDateRange}` : ''
       }`
-    : 'จัดระเบียบวิชาเรียนและภาคการศึกษาแบบ Local-First';
+    : undefined;
 
   return (
     <div>
@@ -273,8 +273,7 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
         <SurfaceCard padding="lg">
           <EmptyState
             icon={<CalendarPlus className="h-5 w-5" aria-hidden="true" />}
-            title="เริ่มต้นด้วยภาคการศึกษาแรกของคุณ"
-            description="สร้างภาคการศึกษา (เช่น 1/2569) เพื่อจัดกลุ่มรายวิชา แยกเทอมปัจจุบัน และเก็บเทอมเก่าเข้าคลังอย่างเป็นระเบียบ"
+            title="ยังไม่มีภาคการศึกษา"
             footer={
               <button
                 type="button"
@@ -282,7 +281,7 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>สร้างภาคการศึกษาแรก</span>
+                <span>สร้างภาคการศึกษา</span>
               </button>
             }
           />
@@ -372,7 +371,6 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
               <EmptyState
                 icon={<Archive className="h-5 w-5" aria-hidden="true" />}
                 title="ยังไม่มีภาคการศึกษาในคลังเก็บ"
-                description="เมื่อจบภาคเรียน คุณสามารถเก็บภาคเรียนเข้าคลังเพื่อซ่อนจากหน้าหลักโดยที่รายวิชาทั้งหมดจะยังคงอยู่ครบถ้วน"
               />
             </SurfaceCard>
           ) : effectiveFilter === 'all' &&
@@ -382,7 +380,6 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
               <EmptyState
                 icon={<CalendarPlus className="h-5 w-5" aria-hidden="true" />}
                 title="ยังไม่มีภาคการศึกษาที่ใช้งานอยู่"
-                description="ภาคเรียนทั้งหมดของคุณอยู่ในคลังเก็บ สามารถสร้างภาคเรียนใหม่หรือกู้คืนภาคเรียนจากคลังเก็บได้ทันที"
                 footer={
                   <div className="flex flex-wrap justify-center gap-2.5">
                     <button
@@ -414,7 +411,7 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
               <EmptyState
                 icon={<Search className="h-5 w-5" aria-hidden="true" />}
                 title="ไม่พบรายวิชาที่ตรงกับคำค้นหา"
-                description={`ไม่พบรายวิชาที่ตรงกับ "${searchQuery.trim()}" ในตัวกรองภาคเรียนที่เลือก`}
+                description={`ไม่พบ "${searchQuery.trim()}"`}
                 footer={
                   <button
                     type="button"
@@ -432,7 +429,6 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
               <EmptyState
                 icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
                 title="ยังไม่มีรายวิชา"
-                description="เพิ่มรายวิชาเรียนพร้อมเลือกสีพาสเทลและอาจารย์ผู้สอน เพื่อใช้เชื่อมต่อกับการบ้านและโปรเจกต์ในเฟสถัดไป"
                 footer={
                   <button
                     type="button"
@@ -440,7 +436,7 @@ export function SubjectsPage({ era, defaultAcademicYear }: SubjectsPageProps) {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>เพิ่มรายวิชาแรก</span>
+                    <span>เพิ่มรายวิชา</span>
                   </button>
                 }
               />

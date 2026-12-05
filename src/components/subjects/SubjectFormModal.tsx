@@ -114,7 +114,6 @@ export function SubjectFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === 'edit' ? 'แก้ไขรายวิชา' : 'เพิ่มรายวิชาใหม่'}
-      subtitle="บันทึกลงใน IndexedDB ในเครื่องอัตโนมัติ"
       disableClose={isSubmitting}
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">

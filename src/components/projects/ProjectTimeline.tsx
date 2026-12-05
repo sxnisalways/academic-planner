@@ -127,7 +127,7 @@ export function ProjectTimeline({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-sm font-semibold text-ink-primary">
-            ไทม์ไลน์โปรเจกต์ (Timeline)
+            ไทม์ไลน์
           </h4>
           <p className="text-xs text-ink-muted">
             {project.startDate
@@ -197,7 +197,7 @@ export function ProjectTimeline({
       {/* Scrollable Horizontal Timeline Nodes */}
       {nodes.length === 0 ? (
         <p className="mt-4 py-4 text-center text-xs text-ink-muted">
-          ยังไม่มีจุดกำหนดเวลา — เพิ่มวันเริ่ม/วันส่ง หรือเพิ่มไมล์สโตนเพื่อแสดงไทม์ไลน์
+          ยังไม่มีกำหนดเวลาในไทม์ไลน์
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto pb-2">

@@ -27,7 +27,7 @@ import {
   TaskFormModal,
   type TaskFormPreset,
 } from '@/components/tasks';
-import { Badge, ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui';
 
 export interface PlannerPageProps {
   now: BangkokNowParts;
@@ -123,11 +123,7 @@ export function PlannerPage({ now, era, data }: PlannerPageProps) {
 
   return (
     <div>
-      <PageHeader
-        title={greeting}
-        subtitle={`${fullThaiDate} · เขตเวลา Asia/Bangkok`}
-        trailing={<Badge tone="accent">สัปดาห์เริ่มต้นวันจันทร์</Badge>}
-      />
+      <PageHeader title={greeting} subtitle={fullThaiDate} />
 
       <div className="space-y-6">
         <QuickAddTaskCard

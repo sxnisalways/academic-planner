@@ -56,14 +56,9 @@ export function CalendarDayView({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div>
-          <h3 className="text-base font-semibold text-ink-primary">
-            {fullDateLabel}
-          </h3>
-          <p className="text-xs text-ink-muted">
-            แยกแสดงกิจกรรม/แผนทำงาน และวันครบกำหนดส่งในวันที่เลือก
-          </p>
-        </div>
+        <h3 className="text-base font-semibold text-ink-primary">
+          {fullDateLabel}
+        </h3>
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -72,7 +67,7 @@ export function CalendarDayView({
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-accent px-3.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>เพิ่มกิจกรรม / งานวันนี้</span>
+            <span>เพิ่มกิจกรรม</span>
           </button>
           <button
             type="button"
@@ -80,7 +75,7 @@ export function CalendarDayView({
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#ba7a61]/35 bg-[#f9ece6] px-3.5 text-xs font-medium text-[#85513d] transition-colors hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>เพิ่มกำหนดส่งวันนี้</span>
+            <span>เพิ่มกำหนดส่ง</span>
           </button>
         </div>
       </div>
@@ -88,8 +83,7 @@ export function CalendarDayView({
       {!hasAny ? (
         <EmptyState
           icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
-          title="ไม่มีกิจกรรมหรืองานในวันที่เลือก"
-          description="คุณสามารถเพิ่มกิจกรรม (เช่น สอบ แล็บ อ่านหนังสือ) หรือเพิ่มงานที่มีกำหนดส่งลงในวันนี้ได้โดยตรง"
+          title="ไม่มีรายการในวันที่เลือก"
         />
       ) : (
         <div className="space-y-4">
@@ -143,7 +137,7 @@ export function CalendarDayView({
                     className="h-4 w-4 text-accent"
                     aria-hidden="true"
                   />
-                  <span>กิจกรรม / แผนทำงาน (Scheduled)</span>
+                  <span>แผนงาน / กิจกรรม</span>
                 </span>
                 <Badge tone="accent">{entries.scheduledTasks.length} รายการ</Badge>
               </div>
@@ -189,7 +183,7 @@ export function CalendarDayView({
                     className="h-4 w-4 text-[#85513d]"
                     aria-hidden="true"
                   />
-                  <span>กำหนดส่ง & ไมล์สโตน (Deadlines)</span>
+                  <span>กำหนดส่งและไมล์สโตน</span>
                 </span>
                 <Badge tone="peach">
                   {entries.deadlineTasks.length + entries.milestones.length}{' '}
