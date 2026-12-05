@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components';
-import { AuthProvider } from '@/contexts';
+import { AuthProvider, SyncProvider } from '@/contexts';
 import {
   useAcademicData,
   useBangkokClock,
@@ -99,7 +99,9 @@ export function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
-        <AppRoutes />
+        <SyncProvider>
+          <AppRoutes />
+        </SyncProvider>
       </AuthProvider>
     </BrowserRouter>
   );

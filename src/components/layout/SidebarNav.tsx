@@ -1,5 +1,6 @@
 import { HardDrive, Sparkles } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { useSync } from '@/hooks';
 import type { CalendarEra, DatabaseStatus, ISODateString } from '@/types';
 import { cn, formatThaiDate, NAV_ITEMS } from '@/utils';
 import { NavIcon } from './NavIcon';
@@ -12,6 +13,36 @@ export interface SidebarNavProps {
 
 export function SidebarNav({ todayIso, era, dbStatus }: SidebarNavProps) {
   const shortDate = formatThaiDate(todayIso, { style: 'short', era });
+  const { enabled, status, pendingOutboxCount, conflicts } = useSync();
+
+  const syncSummary = (() => {
+    if (!enabled) {
+      return null;
+    }
+    switch (status) {
+      case 'syncing':
+        return { dotClass: 'bg-accent animate-pulse', label: 'กำลังซิงก์คลาวด์...' };
+      case 'conflict':
+        return {
+          dotClass: 'bg-amber-500',
+          label: `ซิงก์: ขัดแย้ง ${conflicts.length} รายการ`,
+        };
+      case 'offline_pending':
+        return {
+          dotClass: 'bg-amber-500',
+          label:
+            pendingOutboxCount > 0
+              ? `ออฟไลน์ · รอซิงก์ ${pendingOutboxCount}`
+              : 'ออฟไลน์ (พร้อมทำงาน)',
+        };
+      case 'error':
+        return { dotClass: 'bg-rose-500', label: 'ซิงก์ขัดข้อง · ตรวจสอบ' };
+      case 'synced':
+        return { dotClass: 'bg-emerald-600', label: 'ซิงก์ข้ามอุปกรณ์แล้ว' };
+      default:
+        return { dotClass: 'bg-accent', label: 'ซิงก์ข้ามอุปกรณ์เปิดอยู่' };
+    }
+  })();
 
   return (
     <aside
@@ -90,6 +121,18 @@ export function SidebarNav({ todayIso, era, dbStatus }: SidebarNavProps) {
           <p className="mt-1 text-xs text-ink-muted">
             {shortDate} · Asia/Bangkok
           </p>
+          {syncSummary ? (
+            <NavLink
+              to="/settings"
+              className="mt-2 flex items-center gap-1.5 border-t border-border-subtle pt-2 text-[11px] font-medium text-ink-secondary hover:text-ink-primary"
+            >
+              <span
+                className={cn('h-2 w-2 shrink-0 rounded-full', syncSummary.dotClass)}
+                aria-hidden="true"
+              />
+              <span className="truncate">{syncSummary.label}</span>
+            </NavLink>
+          ) : null}
         </div>
       </div>
     </aside>

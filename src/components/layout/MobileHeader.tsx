@@ -1,5 +1,6 @@
 import { Settings } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useSync } from '@/hooks';
 import type { CalendarEra, ISODateString } from '@/types';
 import { cn, formatThaiDate, getNavItemByPath } from '@/utils';
 
@@ -12,6 +13,17 @@ export function MobileHeader({ todayIso, era }: MobileHeaderProps) {
   const { pathname } = useLocation();
   const activeItem = getNavItemByPath(pathname);
   const shortDate = formatThaiDate(todayIso, { style: 'short', era });
+  const { enabled, status } = useSync();
+
+  const dotClass = !enabled
+    ? null
+    : status === 'syncing'
+      ? 'bg-accent animate-pulse'
+      : status === 'conflict' || status === 'offline_pending'
+        ? 'bg-amber-500'
+        : status === 'error'
+          ? 'bg-rose-500'
+          : 'bg-emerald-600';
 
   return (
     <header
@@ -40,6 +52,12 @@ export function MobileHeader({ todayIso, era }: MobileHeaderProps) {
             )
           }
         >
+          {dotClass ? (
+            <span
+              className={cn('h-2 w-2 shrink-0 rounded-full', dotClass)}
+              aria-hidden="true"
+            />
+          ) : null}
           <Settings className="h-4 w-4" aria-hidden="true" />
           <span>ตั้งค่า</span>
         </NavLink>

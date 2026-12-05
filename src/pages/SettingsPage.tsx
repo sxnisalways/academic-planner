@@ -39,7 +39,11 @@ import {
   type PwaReadinessSummary,
 } from '@/utils';
 import { PageHeader } from '@/components/layout';
-import { AccountAuthCard, DataMigrationCard } from '@/components/settings';
+import {
+  AccountAuthCard,
+  CloudSyncCard,
+  DataMigrationCard,
+} from '@/components/settings';
 import { Badge, ConfirmDialog, SurfaceCard } from '@/components/ui';
 
 export interface SettingsPageProps {
@@ -260,6 +264,7 @@ export function SettingsPage({ dbStatus, data }: SettingsPageProps) {
 
       <div className="space-y-6">
         <AccountAuthCard />
+        <CloudSyncCard era={era} />
         <DataMigrationCard counts={counts} era={era} />
 
         {/* General Preferences Card */}
