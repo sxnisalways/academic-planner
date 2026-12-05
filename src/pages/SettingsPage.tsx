@@ -39,6 +39,7 @@ import {
   type PwaReadinessSummary,
 } from '@/utils';
 import { PageHeader } from '@/components/layout';
+import { AccountAuthCard } from '@/components/settings';
 import { Badge, ConfirmDialog, SurfaceCard } from '@/components/ui';
 
 export interface SettingsPageProps {
@@ -235,7 +236,7 @@ export function SettingsPage({ dbStatus, data }: SettingsPageProps) {
     <div>
       <PageHeader
         title="ตั้งค่าและสำรองข้อมูล"
-        subtitle="จัดการภาคเรียนปัจจุบัน การแสดงผลวันที่ ธีม การแจ้งเตือน และการสำรองข้อมูล JSON"
+        subtitle="จัดการบัญชี Google ภาคเรียนปัจจุบัน การแสดงผลวันที่ ธีม การแจ้งเตือน และการสำรองข้อมูล JSON"
       />
 
       {statusMessage ? (
@@ -258,6 +259,8 @@ export function SettingsPage({ dbStatus, data }: SettingsPageProps) {
       ) : null}
 
       <div className="space-y-6">
+        <AccountAuthCard />
+
         {/* General Preferences Card */}
         <SurfaceCard padding="lg" aria-labelledby="locale-settings-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -760,7 +763,7 @@ export function SettingsPage({ dbStatus, data }: SettingsPageProps) {
             />
             <p className="text-sm leading-relaxed text-ink-secondary">
               Academic Planner เก็บข้อมูลทั้งหมดไว้ในเครื่องของคุณแบบ Local-First
-              โดยไม่มีบัญชีผู้ใช้หรือเซิร์ฟเวอร์ภายนอก
+              โดยไม่จำเป็นต้องเข้าสู่ระบบ และในระยะนี้ยังไม่มีการอัปโหลดข้อมูลขึ้นคลาวด์
               แนะนำให้ส่งออกไฟล์สำรองข้อมูล (.json) เป็นระยะเพื่อความปลอดภัยของข้อมูล
             </p>
           </div>
