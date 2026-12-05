@@ -17,6 +17,9 @@ export function createDefaultAppSettings(
     weekStartsOn: WEEK_STARTS_ON,
     timezone: DEFAULT_TIMEZONE,
     schemaVersion: DATABASE_SCHEMA_VERSION,
+    themePreference: 'warm-light',
+    notificationsEnabled: false,
+    notificationLeadDays: 1,
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -34,10 +37,18 @@ async function runBootstrap(
   return database.transaction('rw', database.settings, async () => {
     const existing = await database.settings.get(APP_SETTINGS_ID);
     if (existing) {
-      if (existing.schemaVersion !== DATABASE_SCHEMA_VERSION) {
+      if (
+        existing.schemaVersion !== DATABASE_SCHEMA_VERSION ||
+        existing.themePreference === undefined ||
+        existing.notificationsEnabled === undefined ||
+        existing.notificationLeadDays === undefined
+      ) {
         const synced: AppSettings = {
           ...existing,
           schemaVersion: DATABASE_SCHEMA_VERSION,
+          themePreference: existing.themePreference ?? 'warm-light',
+          notificationsEnabled: existing.notificationsEnabled ?? false,
+          notificationLeadDays: existing.notificationLeadDays ?? 1,
         };
         await database.settings.put(synced);
         return synced;

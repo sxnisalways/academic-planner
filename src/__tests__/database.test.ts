@@ -583,10 +583,13 @@ describe('AcademicPlannerDatabase IndexedDB foundation', () => {
     createdDatabases.push(migratedDb);
     await bootstrapDatabase(migratedDb);
 
-    expect(migratedDb.verno).toBe(2);
+    expect(migratedDb.verno).toBe(3);
 
     const settings = await getAppSettings(migratedDb);
-    expect(settings?.schemaVersion).toBe(2);
+    expect(settings?.schemaVersion).toBe(3);
+    expect(settings?.themePreference).toBe('warm-light');
+    expect(settings?.notificationsEnabled).toBe(false);
+    expect(settings?.notificationLeadDays).toBe(1);
     expect(settings?.lastBackupAt).toBe(lastBackupAt);
     expect(settings?.createdAt).toBe(createdAt);
     expect(settings?.calendarEra).toBe('BE');
@@ -639,17 +642,105 @@ describe('AcademicPlannerDatabase IndexedDB foundation', () => {
       'legacy-sub-2',
     ]);
 
-    // Verify all projects, milestones, tasks, and subtasks remain intact
+    // Verify all projects, milestones, tasks, and subtasks remain intact (plus v3 project.semesterId backfill)
     const preservedProject = await migratedDb.projects.get('legacy-proj-1');
     const preservedMilestone = await migratedDb.milestones.get('legacy-ms-1');
     const preservedTask1 = await migratedDb.tasks.get('legacy-task-1');
     const preservedSubtask = await migratedDb.subtasks.get('legacy-subtask-1');
 
     expect(preservedProject?.title).toBe('โครงงานพัฒนาเว็บ');
+    expect(preservedProject?.semesterId).toBe(sem2569?.id);
     expect(preservedMilestone?.title).toBe('ออกแบบสถาปัตยกรรม');
     expect(preservedTask1?.scheduledDate).toBe('2026-12-06');
     expect(preservedTask1?.dueDate).toBe('2026-12-08');
     expect(preservedTask1?.dueTime).toBe('23:59');
     expect(preservedSubtask?.isCompleted).toBe(true);
+  });
+
+  it('safely migrates v2 databases to v3, backfilling project.semesterId and settings defaults without data loss', async () => {
+    const dbName = `AcademicPlannerTest_v2_to_v3_${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+
+    const v2Db = new Dexie(dbName);
+    createdDatabases.push(v2Db);
+    v2Db.version(1).stores({
+      subjects: 'id, code, name, semester, updatedAt',
+      projects: 'id, subjectId, status, dueDate, updatedAt',
+      milestones: 'id, projectId, status, dueDate, [projectId+orderIndex]',
+      tasks:
+        'id, subjectId, projectId, milestoneId, status, category, priority, dueDate, scheduledDate, [status+dueDate], updatedAt',
+      subtasks: 'id, taskId, [taskId+orderIndex]',
+      settings: 'id',
+    });
+    v2Db.version(2).stores({
+      semesters:
+        'id, academicYear, term, [academicYear+term], startDate, endDate, updatedAt',
+      subjects: 'id, code, name, semesterId, semester, updatedAt',
+      projects: 'id, subjectId, status, dueDate, updatedAt',
+      milestones: 'id, projectId, status, dueDate, [projectId+orderIndex]',
+      tasks:
+        'id, subjectId, projectId, milestoneId, status, category, priority, dueDate, scheduledDate, [status+dueDate], updatedAt',
+      subtasks: 'id, taskId, [taskId+orderIndex]',
+      settings: 'id',
+    });
+    await v2Db.open();
+
+    const now = '2026-12-01T00:00:00.000Z';
+    await v2Db.table('settings').put({
+      id: APP_SETTINGS_ID,
+      locale: 'th-TH',
+      calendarEra: 'BE',
+      weekStartsOn: 1,
+      timezone: 'Asia/Bangkok',
+      schemaVersion: 2,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await v2Db.table('semesters').add({
+      id: 'v2-sem-1',
+      name: '1/2569',
+      academicYear: 2569,
+      term: '1',
+      isCurrent: true,
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await v2Db.table('subjects').add({
+      id: 'v2-sub-1',
+      code: 'CS101',
+      name: 'โครงสร้างข้อมูล',
+      semesterId: 'v2-sem-1',
+      color: 'sage',
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await v2Db.table('projects').add({
+      id: 'v2-proj-1',
+      title: 'โครงงานเทอม 1',
+      subjectId: 'v2-sub-1',
+      status: 'active',
+      priority: 'high',
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    v2Db.close();
+
+    const v3Db = new AcademicPlannerDatabase(dbName);
+    createdDatabases.push(v3Db);
+    await bootstrapDatabase(v3Db);
+
+    expect(v3Db.verno).toBe(3);
+    const settings = await getAppSettings(v3Db);
+    expect(settings?.schemaVersion).toBe(3);
+    expect(settings?.themePreference).toBe('warm-light');
+    expect(settings?.notificationsEnabled).toBe(false);
+    expect(settings?.notificationLeadDays).toBe(1);
+
+    const project = await v3Db.projects.get('v2-proj-1');
+    expect(project?.semesterId).toBe('v2-sem-1');
   });
 });

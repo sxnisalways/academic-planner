@@ -11,7 +11,7 @@ import type {
 import { getBangkokNowParts, toBuddhistYear } from '@/utils';
 
 export const DATABASE_NAME = 'AcademicPlannerDB';
-export const DATABASE_SCHEMA_VERSION = 2;
+export const DATABASE_SCHEMA_VERSION = 3;
 export const APP_SETTINGS_ID = 'app-settings' as const;
 
 export function parseLegacySemesterLabel(
@@ -68,7 +68,7 @@ export class AcademicPlannerDatabase extends Dexie {
       settings: 'id',
     });
 
-    this.version(DATABASE_SCHEMA_VERSION)
+    this.version(2)
       .stores({
         semesters:
           'id, academicYear, term, [academicYear+term], startDate, endDate, updatedAt',
@@ -138,13 +138,63 @@ export class AcademicPlannerDatabase extends Dexie {
         }
 
         const existingSettings = await settingsTable.get(APP_SETTINGS_ID);
-        if (
-          existingSettings &&
-          existingSettings.schemaVersion !== DATABASE_SCHEMA_VERSION
-        ) {
+        if (existingSettings && existingSettings.schemaVersion < 2) {
+          await settingsTable.put({
+            ...existingSettings,
+            schemaVersion: 2,
+            updatedAt: nowIso,
+          });
+        }
+      });
+
+    this.version(DATABASE_SCHEMA_VERSION)
+      .stores({
+        semesters:
+          'id, academicYear, term, [academicYear+term], startDate, endDate, updatedAt',
+        subjects: 'id, code, name, semesterId, semester, updatedAt',
+        projects: 'id, subjectId, semesterId, status, dueDate, updatedAt',
+        milestones: 'id, projectId, status, dueDate, [projectId+orderIndex]',
+        tasks:
+          'id, subjectId, projectId, milestoneId, status, category, priority, dueDate, scheduledDate, [status+dueDate], updatedAt',
+        subtasks: 'id, taskId, [taskId+orderIndex]',
+        settings: 'id',
+      })
+      .upgrade(async (tx) => {
+        const projectsTable = tx.table<Project, string>('projects');
+        const subjectsTable = tx.table<Subject, string>('subjects');
+        const settingsTable = tx.table<AppSettings, string>('settings');
+
+        const nowIso = new Date().toISOString();
+        const subjects = await subjectsTable.toArray();
+        const subjectSemesterMap = new Map<string, string>();
+        for (const subject of subjects) {
+          if (subject.semesterId) {
+            subjectSemesterMap.set(subject.id, subject.semesterId);
+          }
+        }
+
+        const projects = await projectsTable.toArray();
+        for (const project of projects) {
+          if (!project.semesterId && project.subjectId) {
+            const inferredSemesterId = subjectSemesterMap.get(project.subjectId);
+            if (inferredSemesterId) {
+              await projectsTable.put({
+                ...project,
+                semesterId: inferredSemesterId,
+              });
+            }
+          }
+        }
+
+        const existingSettings = await settingsTable.get(APP_SETTINGS_ID);
+        if (existingSettings) {
           await settingsTable.put({
             ...existingSettings,
             schemaVersion: DATABASE_SCHEMA_VERSION,
+            themePreference: existingSettings.themePreference ?? 'warm-light',
+            notificationsEnabled:
+              existingSettings.notificationsEnabled ?? false,
+            notificationLeadDays: existingSettings.notificationLeadDays ?? 1,
             updatedAt: nowIso,
           });
         }

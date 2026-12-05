@@ -56,3 +56,12 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+:root[data-theme="soft-neutral"] {
+  --color-canvas: #f5f5f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eeeeec;
+  --color-surface-muted: #e5e5e2;
+  --color-border: #dcdcd7;
+  --color-border-subtle: #e7e7e3;
+}

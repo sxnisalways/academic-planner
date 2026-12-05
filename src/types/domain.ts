@@ -15,16 +15,24 @@ export type PastelColorKey =
 
 export type TaskCategory =
   | 'homework'
-  | 'assignment'
+  | 'report'
   | 'exam'
+  | 'project'
   | 'reading'
-  | 'project_task'
-  | 'other';
+  | 'other'
+  | 'assignment'
+  | 'project_task';
 
 export type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'done';
 export type TaskPriority = 'low' | 'medium' | 'high';
 export type ProjectStatus = 'planning' | 'active' | 'on_hold' | 'completed';
 export type MilestoneStatus = 'pending' | 'in_progress' | 'completed';
+export type ThemePreference = 'warm-light' | 'soft-neutral';
+
+export interface TaskLink {
+  label?: string;
+  url: string;
+}
 
 export interface Semester {
   id: string;
@@ -61,6 +69,7 @@ export interface Project {
   title: string;
   description?: string;
   subjectId?: string;
+  semesterId?: string;
   status: ProjectStatus;
   priority: TaskPriority;
   startDate?: ISODateString;
@@ -101,6 +110,7 @@ export interface Task {
   /** Planned date the user intends to work on the task (YYYY-MM-DD in Asia/Bangkok) */
   scheduledDate?: ISODateString;
   estimatedMinutes?: number;
+  links?: TaskLink[];
   orderIndex: number;
   completedAt?: ISOTimestamp;
   createdAt: ISOTimestamp;
@@ -125,6 +135,9 @@ export interface AppSettings {
   weekStartsOn: 1;
   timezone: 'Asia/Bangkok';
   schemaVersion: number;
+  themePreference?: ThemePreference;
+  notificationsEnabled?: boolean;
+  notificationLeadDays?: number;
   lastBackupAt?: ISOTimestamp;
   createdAt: ISOTimestamp;
   updatedAt: ISOTimestamp;
