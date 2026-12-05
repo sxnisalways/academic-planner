@@ -57,6 +57,8 @@ const VALID_TASK_CATEGORIES = new Set([
   'homework',
   'report',
   'exam',
+  'lab',
+  'class_activity',
   'project',
   'reading',
   'other',

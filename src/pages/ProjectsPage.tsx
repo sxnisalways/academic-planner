@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Archive, FolderKanban, Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { archiveProject, deleteProject, restoreProject } from '@/database';
+import {
+  archiveProject,
+  deleteProject,
+  deleteTask,
+  restoreProject,
+} from '@/database';
 import type { AcademicDataState } from '@/hooks';
 import type { CalendarEra, Milestone, Project, Task } from '@/types';
 import { cn, type BangkokNowParts } from '@/utils';
@@ -55,6 +60,7 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
   const [taskModal, setTaskModal] = useState<TaskModalState>({ open: false });
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   const requestedProjectId = searchParams.get('project');
 
@@ -266,6 +272,7 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
                 onEditTask={(t) =>
                   setTaskModal({ open: true, mode: 'edit', task: t })
                 }
+                onDeleteTask={(t) => setTaskToDelete(t)}
               />
             ) : null}
           </>
@@ -365,6 +372,27 @@ export function ProjectsPage({ now, era, data }: ProjectsPageProps) {
             await deleteProject(projectToDelete.id);
             if (selectedProjectId === projectToDelete.id) {
               setSelectedProjectId(null);
+            }
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        isOpen={taskToDelete !== null}
+        onClose={() => setTaskToDelete(null)}
+        title="ยืนยันการลบงาน"
+        description={
+          taskToDelete
+            ? `ต้องการลบงาน "${taskToDelete.title}" รวมถึงงานย่อยทั้งหมดในงานนี้ใช่หรือไม่? การลบนี้จะไม่ลบโปรเจกต์หรือรายวิชา`
+            : ''
+        }
+        confirmLabel="ลบงาน"
+        tone="danger"
+        onConfirm={async () => {
+          if (taskToDelete) {
+            await deleteTask(taskToDelete.id);
+            if (detailTaskId === taskToDelete.id) {
+              setDetailTaskId(null);
             }
           }
         }}

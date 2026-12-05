@@ -24,6 +24,7 @@ export interface TodayTasksCardProps {
   onToggleComplete: (task: Task) => void;
   onOpenDetail: (task: Task) => void;
   onEditTask: (task: Task) => void;
+  onDeleteTask: (task: Task) => void;
   onAddTaskForDate: (dateIso: ISODateString) => void;
 }
 
@@ -39,6 +40,7 @@ export function TodayTasksCard({
   onToggleComplete,
   onOpenDetail,
   onEditTask,
+  onDeleteTask,
   onAddTaskForDate,
 }: TodayTasksCardProps) {
   const [showCompleted, setShowCompleted] = useState(false);
@@ -64,7 +66,7 @@ export function TodayTasksCard({
               {isToday ? 'งานวันนี้' : `งานวันที่ ${shortDate}`}
             </h2>
             <p className="text-xs text-ink-muted">
-              {shortDate} · งานที่วางแผนทำหรือครบกำหนดส่งวันนี้
+              {shortDate} · กิจกรรม / งานที่วางแผนทำหรือครบกำหนดส่งวันนี้
             </p>
           </div>
         </div>
@@ -133,6 +135,7 @@ export function TodayTasksCard({
                     onToggleComplete={onToggleComplete}
                     onOpenDetail={onOpenDetail}
                     onEdit={onEditTask}
+                    onDelete={onDeleteTask}
                     compact
                   />
                 ))}
@@ -176,6 +179,7 @@ export function TodayTasksCard({
                         onToggleComplete={onToggleComplete}
                         onOpenDetail={onOpenDetail}
                         onEdit={onEditTask}
+                        onDelete={onDeleteTask}
                         compact
                       />
                     ))}

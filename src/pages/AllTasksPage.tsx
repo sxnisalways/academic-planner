@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react';
-import { ListTodo, Plus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { toggleTaskCompleted } from '@/database';
+import {
+  BookOpen,
+  ListTodo,
+  Plus,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { deleteTask, toggleTaskCompleted } from '@/database';
 import type { AcademicDataState } from '@/hooks';
 import type {
   CalendarEra,
+  Subject,
   Task,
   TaskCategory,
   TaskPriority,
@@ -25,7 +34,7 @@ import {
 } from '@/utils';
 import { PageHeader } from '@/components/layout';
 import { TaskDetailModal, TaskFormModal, TaskRowItem } from '@/components/tasks';
-import { Badge, EmptyState, SurfaceCard } from '@/components/ui';
+import { Badge, ConfirmDialog, EmptyState, SurfaceCard } from '@/components/ui';
 
 export interface AllTasksPageProps {
   now: BangkokNowParts;
@@ -45,6 +54,21 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [taskModal, setTaskModal] = useState<TaskModalState>({ open: false });
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+
+  const { activeSubjects, archivedSubjects } = useMemo(() => {
+    const active: Subject[] = [];
+    const archived: Subject[] = [];
+    for (const sub of data.subjects) {
+      const sem = sub.semesterId ? data.semesterById.get(sub.semesterId) : undefined;
+      if (sub.isArchived || sem?.isArchived) {
+        archived.push(sub);
+      } else {
+        active.push(sub);
+      }
+    }
+    return { activeSubjects: active, archivedSubjects: archived };
+  }, [data.subjects, data.semesterById]);
 
   const presetCounts = useMemo(() => {
     const total = data.tasks.length;
@@ -113,7 +137,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
     <div>
       <PageHeader
         title="งานทั้งหมด"
-        subtitle="รวบรวมการบ้าน รายงาน สอบ โปรเจกต์ และการอ่านหนังสือ พร้อมค้นหาและกรองแบบหลายเงื่อนไข"
+        subtitle="รวบรวมการบ้าน รายงาน สอบ กิจกรรม และงานย่อย พร้อมค้นหาและกรองตามรายวิชาได้ทันที"
         trailing={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="neutral">{filteredTasks.length} รายการ</Badge>
@@ -130,7 +154,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
       />
 
       <div className="space-y-5">
-        {/* Preset Tabs + Search + Filters */}
+        {/* Preset Tabs + Always-Visible Subject Filter + Search + Advanced Filters */}
         <SurfaceCard padding="md" className="space-y-4">
           {/* Preset Pills */}
           <div
@@ -165,41 +189,114 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
             })}
           </div>
 
-          {/* Search + Sort + Filter Drawer Toggle */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                aria-label="ค้นหาชื่องาน"
-                value={filters.searchQuery}
+          {/* Search + Always-Visible Subject Filter + Sort + Filter Drawer Toggle */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+            {/* Search Input */}
+            <div className="md:col-span-4">
+              <label
+                htmlFor="all-tasks-search"
+                className="block text-xs font-medium text-ink-secondary"
+              >
+                ค้นหาชื่องาน
+              </label>
+              <div className="relative mt-1">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="all-tasks-search"
+                  type="search"
+                  value={filters.searchQuery}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      searchQuery: e.target.value,
+                    }))
+                  }
+                  placeholder="ค้นหาชื่องานหรือรายละเอียด..."
+                  className="min-h-[44px] w-full rounded-xl border border-border-subtle bg-surface-subtle/50 pr-10 pl-10 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:bg-surface"
+                />
+                {filters.searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFilters((prev) => ({ ...prev, searchQuery: '' }))
+                    }
+                    aria-label="ล้างคำค้นหา"
+                    className="absolute top-1/2 right-1.5 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Directly Accessible Subject Filter (Issue 3) */}
+            <div className="md:col-span-4">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="all-tasks-subject-filter"
+                  className="flex items-center gap-1.5 text-xs font-medium text-ink-secondary"
+                >
+                  <BookOpen
+                    className="h-3.5 w-3.5 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>เลือกรายวิชา</span>
+                </label>
+                {filters.subjectId !== 'all' ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFilters((prev) => ({ ...prev, subjectId: 'all' }))
+                    }
+                    aria-label="ล้างตัวกรองรายวิชา"
+                    className="text-xs font-medium text-accent hover:underline"
+                  >
+                    แสดงทุกวิชา
+                  </button>
+                ) : null}
+              </div>
+              <select
+                id="all-tasks-subject-filter"
+                value={filters.subjectId}
                 onChange={(e) =>
                   setFilters((prev) => ({
                     ...prev,
-                    searchQuery: e.target.value,
+                    subjectId: e.target.value,
                   }))
                 }
-                placeholder="ค้นหาชื่องานหรือรายละเอียด..."
-                className="min-h-[44px] w-full rounded-xl border border-border-subtle bg-surface-subtle/50 pr-10 pl-10 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:bg-surface"
-              />
-              {filters.searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFilters((prev) => ({ ...prev, searchQuery: '' }))
-                  }
-                  aria-label="ล้างคำค้นหา"
-                  className="absolute top-1/2 right-1.5 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : null}
+                className={cn(
+                  'mt-1 min-h-[44px] w-full rounded-xl border px-3 text-sm focus:border-accent focus:bg-surface',
+                  filters.subjectId !== 'all'
+                    ? 'border-accent/40 bg-accent-soft/45 font-medium text-accent'
+                    : 'border-border-subtle bg-surface-subtle/50 text-ink-primary',
+                )}
+              >
+                <option value="all">ทุกวิชา</option>
+                {activeSubjects.map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {sub.code ? `${sub.code} · ` : ''}
+                    {sub.name}
+                  </option>
+                ))}
+                {archivedSubjects.length > 0 ? (
+                  <optgroup label="รายวิชาจากภาคเรียนในคลัง">
+                    {archivedSubjects.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.code ? `${sub.code} · ` : ''}
+                        {sub.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+                <option value="none">ไม่ระบุรายวิชา</option>
+              </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Sort + Advanced Filters Toggle + Global Reset */}
+            <div className="flex flex-wrap items-center gap-2 md:col-span-4 md:justify-end">
               <select
                 aria-label="เรียงลำดับ"
                 value={filters.sortBy}
@@ -209,7 +306,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                     sortBy: e.target.value as TaskSortBy,
                   }))
                 }
-                className="min-h-[44px] rounded-xl border border-border-subtle bg-surface-subtle/50 px-3 text-xs font-medium text-ink-primary focus:border-accent sm:text-sm"
+                className="min-h-[44px] flex-1 rounded-xl border border-border-subtle bg-surface-subtle/50 px-3 text-xs font-medium text-ink-primary focus:border-accent sm:flex-initial sm:text-sm"
               >
                 <option value="dueDate">เรียงตามกำหนดส่ง</option>
                 <option value="priority">เรียงตามความสำคัญ</option>
@@ -235,7 +332,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                 <button
                   type="button"
                   onClick={() => setFilters(createDefaultTaskFilterState())}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3.5 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>ล้างตัวกรอง</span>
@@ -244,38 +341,9 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
             </div>
           </div>
 
-          {/* Multi-filter grid */}
+          {/* Advanced multi-filter grid (without duplicate subject dropdown) */}
           {showAdvancedFilters ? (
-            <div className="grid grid-cols-1 gap-3 border-t border-border-subtle pt-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label
-                  htmlFor="filter-subject"
-                  className="block text-xs font-medium text-ink-muted"
-                >
-                  รายวิชา
-                </label>
-                <select
-                  id="filter-subject"
-                  value={filters.subjectId}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      subjectId: e.target.value,
-                    }))
-                  }
-                  className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-surface px-3 text-xs text-ink-primary"
-                >
-                  <option value="all">ทุกรายวิชา</option>
-                  <option value="none">ไม่ระบุรายวิชา</option>
-                  {data.subjects.map((sub) => (
-                    <option key={sub.id} value={sub.id}>
-                      {sub.code ? `${sub.code} · ` : ''}
-                      {sub.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
+            <div className="grid grid-cols-1 gap-3 border-t border-border-subtle pt-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label
                   htmlFor="filter-project"
@@ -363,7 +431,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                   htmlFor="filter-category"
                   className="block text-xs font-medium text-ink-muted"
                 >
-                  ประเภทงาน
+                  ประเภทงาน / กิจกรรม
                 </label>
                 <select
                   id="filter-category"
@@ -449,8 +517,8 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
               }
               description={
                 data.tasks.length === 0
-                  ? 'เริ่มต้นเพิ่มการบ้าน รายงาน สอบ หรือการอ่านหนังสือ เพื่อติดตามกำหนดส่งทั้งหมดได้ที่นี่'
-                  : 'ลองปรับเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูงานทั้งหมด'
+                  ? 'เริ่มต้นเพิ่มการบ้าน รายงาน สอบ หรือกิจกรรมต่างๆ เพื่อติดตามกำหนดส่งทั้งหมดได้ที่นี่'
+                  : 'ลองปรับเปลี่ยนรายวิชา คำค้นหา หรือล้างตัวกรองเพื่อดูงานทั้งหมด'
               }
               footer={
                 hasActiveFilters ? (
@@ -495,6 +563,7 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
                 onEdit={(t) =>
                   setTaskModal({ open: true, mode: 'edit', task: t })
                 }
+                onDelete={(t) => setTaskToDelete(t)}
               />
             ))}
           </div>
@@ -540,6 +609,27 @@ export function AllTasksPage({ now, era, data }: AllTasksPageProps) {
         }
         todayIso={now.isoDate}
         era={era}
+      />
+
+      <ConfirmDialog
+        isOpen={taskToDelete !== null}
+        onClose={() => setTaskToDelete(null)}
+        title="ยืนยันการลบงาน"
+        description={
+          taskToDelete
+            ? `ต้องการลบงาน "${taskToDelete.title}" รวมถึงงานย่อยทั้งหมดในงานนี้ใช่หรือไม่? การลบนี้จะไม่ลบรายวิชา โปรเจกต์ หรือไมล์สโตน`
+            : ''
+        }
+        confirmLabel="ลบงาน"
+        tone="danger"
+        onConfirm={async () => {
+          if (taskToDelete) {
+            await deleteTask(taskToDelete.id);
+            if (detailTaskId === taskToDelete.id) {
+              setDetailTaskId(null);
+            }
+          }
+        }}
       />
     </div>
   );

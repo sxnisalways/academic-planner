@@ -6,6 +6,7 @@ import {
   FolderKanban,
   Link2,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import type {
   CalendarEra,
@@ -37,6 +38,7 @@ export interface TaskRowItemProps {
   onToggleComplete: (task: Task) => void;
   onOpenDetail: (task: Task) => void;
   onEdit?: (task: Task) => void;
+  onDelete?: (task: Task) => void;
   compact?: boolean;
 }
 
@@ -50,6 +52,7 @@ export function TaskRowItem({
   onToggleComplete,
   onOpenDetail,
   onEdit,
+  onDelete,
   compact = false,
 }: TaskRowItemProps) {
   const isDone = task.status === 'done';
@@ -59,6 +62,10 @@ export function TaskRowItem({
   const subjectPalette = subject
     ? PASTEL_PALETTE[subject.color] ?? PASTEL_PALETTE.sage
     : undefined;
+  const isActivityCategory =
+    task.category === 'exam' ||
+    task.category === 'lab' ||
+    task.category === 'class_activity';
 
   const priorityTone =
     task.priority === 'high'
@@ -79,7 +86,10 @@ export function TaskRowItem({
     >
       <button
         type="button"
-        onClick={() => onToggleComplete(task)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggleComplete(task);
+        }}
         aria-label={
           isDone ? `ยกเลิกการทำเสร็จ: ${task.title}` : `ทำเสร็จแล้ว: ${task.title}`
         }
@@ -119,15 +129,38 @@ export function TaskRowItem({
             </p>
           </button>
 
-          {onEdit ? (
-            <button
-              type="button"
-              onClick={() => onEdit(task)}
-              aria-label={`แก้ไขงาน ${task.title}`}
-              className="-mt-1 -mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink-primary"
-            >
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+          {onEdit || onDelete ? (
+            <div className="-mt-1 -mr-1 flex shrink-0 items-center gap-0.5">
+              {onEdit ? (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onEdit(task);
+                  }}
+                  aria-label={`แก้ไขงาน ${task.title}`}
+                  title="แก้ไข"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink-primary"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+
+              {onDelete ? (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete(task);
+                  }}
+                  aria-label={`ลบงาน ${task.title}`}
+                  title="ลบงาน"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
@@ -163,8 +196,11 @@ export function TaskRowItem({
             สำคัญ{getTaskPriorityLabel(task.priority)}
           </Badge>
 
-          {!compact ? (
-            <Badge tone="neutral" className="px-2 py-0.5 text-[11px]">
+          {!compact || isActivityCategory ? (
+            <Badge
+              tone={isActivityCategory ? 'sky' : 'neutral'}
+              className="px-2 py-0.5 text-[11px]"
+            >
               {getTaskCategoryLabel(task.category)}
             </Badge>
           ) : null}

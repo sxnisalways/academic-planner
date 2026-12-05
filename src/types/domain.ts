@@ -17,6 +17,8 @@ export type TaskCategory =
   | 'homework'
   | 'report'
   | 'exam'
+  | 'lab'
+  | 'class_activity'
   | 'project'
   | 'reading'
   | 'other'

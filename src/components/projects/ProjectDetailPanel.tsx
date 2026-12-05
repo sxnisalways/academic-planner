@@ -57,6 +57,7 @@ export interface ProjectDetailPanelProps {
   onAddTask: () => void;
   onOpenTaskDetail: (task: Task) => void;
   onEditTask: (task: Task) => void;
+  onDeleteTask: (task: Task) => void;
 }
 
 export function ProjectDetailPanel({
@@ -79,6 +80,7 @@ export function ProjectDetailPanel({
   onAddTask,
   onOpenTaskDetail,
   onEditTask,
+  onDeleteTask,
 }: ProjectDetailPanelProps) {
   const [milestoneToDelete, setMilestoneToDelete] = useState<Milestone | null>(
     null,
@@ -413,6 +415,7 @@ export function ProjectDetailPanel({
                     onToggleComplete={(t) => void toggleTaskCompleted(t.id)}
                     onOpenDetail={onOpenTaskDetail}
                     onEdit={onEditTask}
+                    onDelete={onDeleteTask}
                   />
 
                   {subtasks.length > 0 ? (

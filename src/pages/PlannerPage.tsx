@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { toggleTaskCompleted } from '@/database';
+import { deleteTask, toggleTaskCompleted } from '@/database';
 import type { AcademicDataState } from '@/hooks';
 import type { CalendarEra, ISODateString, Task } from '@/types';
 import {
@@ -27,7 +27,7 @@ import {
   TaskFormModal,
   type TaskFormPreset,
 } from '@/components/tasks';
-import { Badge } from '@/components/ui';
+import { Badge, ConfirmDialog } from '@/components/ui';
 
 export interface PlannerPageProps {
   now: BangkokNowParts;
@@ -47,6 +47,7 @@ export function PlannerPage({ now, era, data }: PlannerPageProps) {
   );
   const [taskModal, setTaskModal] = useState<TaskModalState>({ open: false });
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   const referenceDateIso = useMemo(
     () => addDays(now.isoDate, weekOffset * 7),
@@ -166,11 +167,12 @@ export function PlannerPage({ now, era, data }: PlannerPageProps) {
               onEditTask={(task) =>
                 setTaskModal({ open: true, mode: 'edit', task })
               }
+              onDeleteTask={(task) => setTaskToDelete(task)}
               onAddTaskForDate={(dateIso) =>
                 setTaskModal({
                   open: true,
                   mode: 'create',
-                  preset: { scheduledDate: dateIso, dueDate: dateIso },
+                  preset: { scheduledDate: dateIso },
                 })
               }
             />
@@ -237,6 +239,27 @@ export function PlannerPage({ now, era, data }: PlannerPageProps) {
         }
         todayIso={now.isoDate}
         era={era}
+      />
+
+      <ConfirmDialog
+        isOpen={taskToDelete !== null}
+        onClose={() => setTaskToDelete(null)}
+        title="ยืนยันการลบงาน"
+        description={
+          taskToDelete
+            ? `ต้องการลบงาน "${taskToDelete.title}" รวมถึงงานย่อยทั้งหมดในงานนี้ใช่หรือไม่? การลบนี้จะไม่กระทบรายวิชา โปรเจกต์ หรือไมล์สโตน`
+            : ''
+        }
+        confirmLabel="ลบงาน"
+        tone="danger"
+        onConfirm={async () => {
+          if (taskToDelete) {
+            await deleteTask(taskToDelete.id);
+            if (detailTaskId === taskToDelete.id) {
+              setDetailTaskId(null);
+            }
+          }
+        }}
       />
     </div>
   );

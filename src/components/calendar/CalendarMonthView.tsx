@@ -14,6 +14,19 @@ export interface CalendarMonthViewProps {
   milestones: Milestone[];
 }
 
+function getScheduledChipPrefix(task: Task): string {
+  switch (task.category) {
+    case 'exam':
+      return 'สอบ';
+    case 'lab':
+      return 'แล็บ';
+    case 'class_activity':
+      return 'กิจกรรม';
+    default:
+      return 'ทำ';
+  }
+}
+
 export function CalendarMonthView({
   cells,
   selectedDateIso,
@@ -47,8 +60,10 @@ export function CalendarMonthView({
             milestones,
           );
           const isSelected = cell.isoDate === selectedDateIso;
-          const totalScheduled = entries.scheduledTasks.length;
-          const totalDeadlines = entries.deadlineTasks.length;
+          const hasScheduled =
+            entries.scheduledTasks.length + entries.bothDateTasks.length > 0;
+          const hasDeadlines =
+            entries.deadlineTasks.length + entries.bothDateTasks.length > 0;
           const totalMilestones = entries.milestones.length;
 
           return (
@@ -86,13 +101,13 @@ export function CalendarMonthView({
 
               {/* Mobile dots */}
               <div className="mt-1 flex flex-wrap items-center justify-center gap-1 sm:hidden">
-                {totalScheduled > 0 ? (
+                {hasScheduled ? (
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
                 ) : null}
-                {totalDeadlines > 0 ? (
+                {hasDeadlines ? (
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-[#ba7a61]"
                     aria-hidden="true"
@@ -106,34 +121,60 @@ export function CalendarMonthView({
                 ) : null}
               </div>
 
-              {/* Desktop / iPad compact indicators */}
+              {/* Desktop / iPad deduplicated compact indicators */}
               <div className="mt-1 hidden space-y-1 sm:block">
-                {entries.scheduledTasks.slice(0, 1).map((task) => (
-                  <div
-                    key={`sched-${task.id}`}
-                    className="truncate rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent"
-                    title={`แผนทำ: ${task.title}`}
-                  >
-                    ทำ: {task.title}
-                  </div>
-                ))}
-                {entries.deadlineTasks.slice(0, 1).map((task) => (
-                  <div
-                    key={`due-${task.id}`}
-                    className="truncate rounded-md bg-[#f9ece6] px-1.5 py-0.5 text-[10px] font-medium text-[#85513d]"
-                    title={`กำหนดส่ง: ${task.title}`}
-                  >
-                    ส่ง: {task.title}
-                  </div>
-                ))}
+                {entries.uniqueTasks.slice(0, 2).map((item) => {
+                  const isDone = item.task.status === 'done';
+                  if (item.kind === 'deadline') {
+                    return (
+                      <div
+                        key={`due-${item.task.id}`}
+                        className={cn(
+                          'truncate rounded-md bg-[#f9ece6] px-1.5 py-0.5 text-[10px] font-medium text-[#85513d]',
+                          isDone && 'opacity-55 line-through',
+                        )}
+                        title={`กำหนดส่ง: ${item.task.title}`}
+                      >
+                        ส่ง: {item.task.title}
+                      </div>
+                    );
+                  }
+                  if (item.kind === 'both') {
+                    return (
+                      <div
+                        key={`both-${item.task.id}`}
+                        className={cn(
+                          'truncate rounded-md border border-[#ba7a61]/30 bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent',
+                          isDone && 'opacity-55 line-through',
+                        )}
+                        title={`ทำและกำหนดส่งวันนี้: ${item.task.title}`}
+                      >
+                        ทำ+ส่ง: {item.task.title}
+                      </div>
+                    );
+                  }
+                  const prefix = getScheduledChipPrefix(item.task);
+                  return (
+                    <div
+                      key={`sched-${item.task.id}`}
+                      className={cn(
+                        'truncate rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent',
+                        isDone && 'opacity-55 line-through',
+                      )}
+                      title={`${prefix}: ${item.task.title}`}
+                    >
+                      {prefix}: {item.task.title}
+                    </div>
+                  );
+                })}
                 {totalMilestones > 0 ? (
                   <div className="truncate rounded-md bg-[#efebf7] px-1.5 py-0.5 text-[10px] font-medium text-[#5a4b78]">
                     ไมล์สโตน {totalMilestones}
                   </div>
                 ) : null}
-                {totalScheduled + totalDeadlines > 2 ? (
+                {entries.uniqueTasks.length > 2 ? (
                   <p className="px-1 text-[10px] text-ink-muted">
-                    +{totalScheduled + totalDeadlines - 2} อื่นๆ
+                    +{entries.uniqueTasks.length - 2} อื่นๆ
                   </p>
                 ) : null}
               </div>

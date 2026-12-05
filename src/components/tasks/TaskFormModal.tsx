@@ -210,7 +210,7 @@ export function TaskFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === 'edit' ? 'แก้ไขงาน' : 'สร้างงานใหม่'}
+      title={mode === 'edit' ? 'แก้ไขงาน / กิจกรรม' : 'สร้างงาน / กิจกรรมใหม่'}
       subtitle="บันทึกลงใน IndexedDB ในเครื่องอัตโนมัติ"
       maxWidthClass="sm:max-w-xl"
       disableClose={isSubmitting}
@@ -221,7 +221,7 @@ export function TaskFormModal({
             htmlFor="task-form-title"
             className="block text-xs font-medium text-ink-secondary sm:text-sm"
           >
-            ชื่องาน <span className="text-rose-600">*</span>
+            ชื่องาน / กิจกรรม <span className="text-rose-600">*</span>
           </label>
           <input
             id="task-form-title"
@@ -229,7 +229,7 @@ export function TaskFormModal({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="เช่น ทำแบบฝึกหัดบทที่ 5 หรือ สรุปรายงานกลุ่ม"
+            placeholder="เช่น สอบกลางภาค, แล็บปฏิบัติการ, หรือ แบบฝึกหัดบทที่ 5"
             className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent"
           />
         </div>
@@ -371,20 +371,34 @@ export function TaskFormModal({
         ) : null}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="task-form-scheduled"
-              className="block text-xs font-medium text-ink-secondary sm:text-sm"
-            >
-              วันที่วางแผนจะทำ{' '}
-              <span className="text-xs font-normal text-ink-muted">(Scheduled)</span>
-            </label>
+          <div className="rounded-xl border border-border-subtle bg-surface-subtle/35 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="task-form-scheduled"
+                className="block text-xs font-semibold text-ink-primary sm:text-sm"
+              >
+                วันที่จัดกิจกรรม / วันวางแผนทำ
+              </label>
+              {scheduledDate ? (
+                <button
+                  type="button"
+                  onClick={() => setScheduledDate('')}
+                  aria-label="ล้างวันที่จัดกิจกรรม / วางแผนทำ"
+                  className="text-xs font-medium text-rose-700 hover:underline"
+                >
+                  ล้างวันที่
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              เช่น วันสอบ วันเรียนแล็บ หรือวันที่ตั้งใจทำ (ไม่บังคับ)
+            </p>
             <input
               id="task-form-scheduled"
               type="date"
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink-primary focus:border-accent"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink-primary focus:border-accent"
             />
             {scheduledDate ? (
               <p className="mt-1 text-xs text-accent">
@@ -393,20 +407,34 @@ export function TaskFormModal({
             ) : null}
           </div>
 
-          <div>
-            <label
-              htmlFor="task-form-due"
-              className="block text-xs font-medium text-ink-secondary sm:text-sm"
-            >
-              วันครบกำหนดส่ง{' '}
-              <span className="text-xs font-normal text-ink-muted">(Deadline)</span>
-            </label>
+          <div className="rounded-xl border border-border-subtle bg-surface-subtle/35 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="task-form-due"
+                className="block text-xs font-semibold text-ink-primary sm:text-sm"
+              >
+                วันครบกำหนดส่ง (Deadline)
+              </label>
+              {dueDate ? (
+                <button
+                  type="button"
+                  onClick={() => setDueDate('')}
+                  aria-label="ล้างวันครบกำหนดส่ง"
+                  className="text-xs font-medium text-rose-700 hover:underline"
+                >
+                  ล้างกำหนดส่ง
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              ใช้เฉพาะงานที่ต้องส่ง — ปล่อยว่างได้สำหรับกิจกรรมหรือวันสอบ
+            </p>
             <input
               id="task-form-due"
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink-primary focus:border-accent"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink-primary focus:border-accent"
             />
             {dueDate ? (
               <p className="mt-1 text-xs text-accent">
@@ -418,13 +446,24 @@ export function TaskFormModal({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="task-form-due-time"
-              className="block text-xs font-medium text-ink-secondary sm:text-sm"
-            >
-              เวลากำหนดส่ง{' '}
-              <span className="text-xs font-normal text-ink-muted">(ไม่บังคับ)</span>
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="task-form-due-time"
+                className="block text-xs font-medium text-ink-secondary sm:text-sm"
+              >
+                เวลา <span className="text-xs font-normal text-ink-muted">(ไม่บังคับ)</span>
+              </label>
+              {dueTime ? (
+                <button
+                  type="button"
+                  onClick={() => setDueTime('')}
+                  aria-label="ล้างเวลากำหนดส่ง"
+                  className="text-xs font-medium text-rose-700 hover:underline"
+                >
+                  ล้างเวลา
+                </button>
+              ) : null}
+            </div>
             <input
               id="task-form-due-time"
               type="time"

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { toggleTaskCompleted } from '@/database';
+import { deleteTask, toggleTaskCompleted } from '@/database';
 import type { AcademicDataState } from '@/hooks';
 import type { CalendarEra, ISODateString, Task } from '@/types';
 import {
   addDays,
   cn,
+  createCalendarTaskPreset,
   formatThaiDate,
   formatThaiMonthYear,
   formatWeekRangeThai,
@@ -26,7 +27,7 @@ import {
   TaskFormModal,
   type TaskFormPreset,
 } from '@/components/tasks';
-import { Badge, SurfaceCard } from '@/components/ui';
+import { Badge, ConfirmDialog, SurfaceCard } from '@/components/ui';
 
 export interface CalendarPageProps {
   now: BangkokNowParts;
@@ -50,6 +51,7 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
   const [displayMonth, setDisplayMonth] = useState(now.month);
   const [taskModal, setTaskModal] = useState<TaskModalState>({ open: false });
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   const monthCells = useMemo(
     () => getMonthCalendarGrid(displayYear, displayMonth, now.isoDate),
@@ -108,15 +110,12 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
 
   const handleAddTaskForDate = (
     dateIso: ISODateString,
-    target: 'scheduled' | 'due' = 'due',
+    target: 'scheduled' | 'due' = 'scheduled',
   ) => {
     setTaskModal({
       open: true,
       mode: 'create',
-      preset:
-        target === 'scheduled'
-          ? { scheduledDate: dateIso }
-          : { dueDate: dateIso },
+      preset: createCalendarTaskPreset(dateIso, target),
     });
   };
 
@@ -135,7 +134,7 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
         trailing={
           <button
             type="button"
-            onClick={() => handleAddTaskForDate(selectedDateIso, 'due')}
+            onClick={() => handleAddTaskForDate(selectedDateIso, 'scheduled')}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-accent-hover"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -211,7 +210,7 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
 
           {/* Legend */}
           <div className="mt-4 flex flex-wrap items-center gap-3 border-b border-border-subtle pb-4 text-xs text-ink-secondary">
-            <Badge tone="accent">แผนทำงาน (Scheduled)</Badge>
+            <Badge tone="accent">กิจกรรม / แผนทำงาน (Scheduled)</Badge>
             <Badge tone="peach">กำหนดส่ง (Deadline)</Badge>
             <Badge tone="lavender">ไมล์สโตน (Milestone)</Badge>
           </div>
@@ -254,6 +253,7 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
                 onEditTask={(task) =>
                   setTaskModal({ open: true, mode: 'edit', task })
                 }
+                onDeleteTask={(task) => setTaskToDelete(task)}
                 onAddTaskForDate={handleAddTaskForDate}
               />
             )}
@@ -277,6 +277,7 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
               onEditTask={(task) =>
                 setTaskModal({ open: true, mode: 'edit', task })
               }
+              onDeleteTask={(task) => setTaskToDelete(task)}
               onAddTaskForDate={handleAddTaskForDate}
             />
           </SurfaceCard>
@@ -327,6 +328,27 @@ export function CalendarPage({ now, era, data }: CalendarPageProps) {
         }
         todayIso={now.isoDate}
         era={era}
+      />
+
+      <ConfirmDialog
+        isOpen={taskToDelete !== null}
+        onClose={() => setTaskToDelete(null)}
+        title="ยืนยันการลบงาน"
+        description={
+          taskToDelete
+            ? `ต้องการลบงาน "${taskToDelete.title}" รวมถึงงานย่อยทั้งหมดในงานนี้ใช่หรือไม่? การลบนี้จะไม่กระทบรายวิชา โปรเจกต์ หรือไมล์สโตน`
+            : ''
+        }
+        confirmLabel="ลบงาน"
+        tone="danger"
+        onConfirm={async () => {
+          if (taskToDelete) {
+            await deleteTask(taskToDelete.id);
+            if (detailTaskId === taskToDelete.id) {
+              setDetailTaskId(null);
+            }
+          }
+        }}
       />
     </div>
   );

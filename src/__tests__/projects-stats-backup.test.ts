@@ -279,4 +279,60 @@ describe('Projects, Milestones, Subtasks, Progress, Statistics & Backup/Restore'
     expect(restoredTask?.milestoneId).toBe(ms.id);
     expect(await getSubtasksByTaskId(tDone.id, cleanTargetDb)).toHaveLength(1);
   });
+
+  it('validates, exports, and restores lab, class_activity, exam, and legacy task categories without deadlines', async () => {
+    const sourceDb = createTestDatabase('categories-source');
+    const targetDb = createTestDatabase('categories-target');
+    await bootstrapDatabase(sourceDb);
+    await bootstrapDatabase(targetDb);
+
+    await createTask(
+      {
+        title: 'สอบย่อยเคมี',
+        category: 'exam',
+        scheduledDate: '2026-12-11',
+      },
+      sourceDb,
+    );
+    await createTask(
+      {
+        title: 'แล็บไทเทรต',
+        category: 'lab',
+        scheduledDate: '2026-12-12',
+      },
+      sourceDb,
+    );
+    await createTask(
+      {
+        title: 'เสวนาทางวิชาการ',
+        category: 'class_activity',
+        scheduledDate: '2026-12-13',
+      },
+      sourceDb,
+    );
+    await createTask(
+      {
+        title: 'งานเดิม (legacy assignment)',
+        category: 'assignment',
+        dueDate: '2026-12-15',
+      },
+      sourceDb,
+    );
+
+    const { backup } = await exportDatabaseToBackup(sourceDb);
+    expect(validateBackupPayload(backup).valid).toBe(true);
+
+    await importBackupIntoDatabase(backup, 'replace', targetDb);
+    const restoredTasks = await getAllTasks(targetDb);
+    expect(restoredTasks.map((t) => t.category).sort()).toEqual([
+      'assignment',
+      'class_activity',
+      'exam',
+      'lab',
+    ]);
+    expect(restoredTasks.find((t) => t.category === 'lab')?.dueDate).toBeUndefined();
+    expect(
+      restoredTasks.find((t) => t.category === 'class_activity')?.scheduledDate,
+    ).toBe('2026-12-13');
+  });
 });

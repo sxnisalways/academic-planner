@@ -59,10 +59,27 @@ export function getMonthCalendarGrid(
   });
 }
 
+export interface CalendarDayEntryTask {
+  task: Task;
+  kind: 'scheduled' | 'deadline' | 'both';
+}
+
 export interface CalendarDayEntries {
   scheduledTasks: Task[];
   deadlineTasks: Task[];
+  bothDateTasks: Task[];
+  uniqueTasks: CalendarDayEntryTask[];
   milestones: Milestone[];
+}
+
+export function createCalendarTaskPreset(
+  dateIso: ISODateString,
+  target: 'scheduled' | 'due' = 'scheduled',
+): { scheduledDate?: ISODateString; dueDate?: ISODateString } {
+  if (target === 'due') {
+    return { dueDate: dateIso };
+  }
+  return { scheduledDate: dateIso };
 }
 
 export function getCalendarDayEntries(
@@ -70,13 +87,28 @@ export function getCalendarDayEntries(
   tasks: Task[],
   milestones: Milestone[],
 ): CalendarDayEntries {
-  const scheduledTasks = tasks
-    .filter((task) => task.scheduledDate === isoDate)
-    .sort(compareTasksChronologically);
+  const scheduledTasks: Task[] = [];
+  const deadlineTasks: Task[] = [];
+  const bothDateTasks: Task[] = [];
+  const uniqueTasks: CalendarDayEntryTask[] = [];
 
-  const deadlineTasks = tasks
-    .filter((task) => task.dueDate === isoDate)
-    .sort(compareTasksChronologically);
+  const sortedTasks = [...tasks].sort(compareTasksChronologically);
+
+  for (const task of sortedTasks) {
+    const isScheduled = task.scheduledDate === isoDate;
+    const isDeadline = task.dueDate === isoDate;
+
+    if (isScheduled && isDeadline) {
+      bothDateTasks.push(task);
+      uniqueTasks.push({ task, kind: 'both' });
+    } else if (isScheduled) {
+      scheduledTasks.push(task);
+      uniqueTasks.push({ task, kind: 'scheduled' });
+    } else if (isDeadline) {
+      deadlineTasks.push(task);
+      uniqueTasks.push({ task, kind: 'deadline' });
+    }
+  }
 
   const dayMilestones = milestones
     .filter((milestone) => milestone.dueDate === isoDate)
@@ -85,6 +117,8 @@ export function getCalendarDayEntries(
   return {
     scheduledTasks,
     deadlineTasks,
+    bothDateTasks,
+    uniqueTasks,
     milestones: dayMilestones,
   };
 }

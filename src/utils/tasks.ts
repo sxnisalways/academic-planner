@@ -15,8 +15,10 @@ export const TASK_CATEGORY_OPTIONS: ReadonlyArray<{
   { value: 'homework', label: 'การบ้าน' },
   { value: 'report', label: 'รายงาน' },
   { value: 'exam', label: 'สอบ' },
+  { value: 'lab', label: 'แล็บ / ปฏิบัติการ' },
+  { value: 'class_activity', label: 'เรียน / กิจกรรมวิชาการ' },
   { value: 'project', label: 'โปรเจกต์' },
-  { value: 'reading', label: 'อ่านหนังสือ' },
+  { value: 'reading', label: 'อ่านหนังสือ / ทบทวน' },
   { value: 'other', label: 'อื่นๆ' },
 ];
 
@@ -49,11 +51,15 @@ export function getTaskCategoryLabel(category: TaskCategory): string {
       return 'งานมอบหมาย';
     case 'exam':
       return 'สอบ';
+    case 'lab':
+      return 'แล็บ / ปฏิบัติการ';
+    case 'class_activity':
+      return 'เรียน / กิจกรรมวิชาการ';
     case 'project':
     case 'project_task':
       return 'โปรเจกต์';
     case 'reading':
-      return 'อ่านหนังสือ';
+      return 'อ่านหนังสือ / ทบทวน';
     case 'other':
       return 'อื่นๆ';
   }

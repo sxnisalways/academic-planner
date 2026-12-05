@@ -5,6 +5,7 @@ import {
   cn,
   formatThaiDate,
   getCalendarDayEntries,
+  getTaskCategoryLabel,
   type WeekRangeInfo,
 } from '@/utils';
 import { Badge } from '@/components/ui';
@@ -77,7 +78,7 @@ export function CalendarWeekView({
               <button
                 type="button"
                 onClick={() => onAddTaskForDate(day.isoDate)}
-                aria-label={`เพิ่มงานใน${day.fullWeekday}`}
+                aria-label={`เพิ่มกิจกรรมหรือแผนทำใน${day.fullWeekday}`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-subtle hover:text-accent"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
@@ -85,51 +86,81 @@ export function CalendarWeekView({
             </div>
 
             <div className="mt-2.5 flex-1 space-y-1.5">
-              {entries.scheduledTasks.length === 0 &&
-              entries.deadlineTasks.length === 0 &&
+              {entries.uniqueTasks.length === 0 &&
               entries.milestones.length === 0 ? (
                 <p className="py-3 text-center text-[11px] text-ink-muted">
                   ไม่มีรายการ
                 </p>
               ) : (
                 <>
-                  {entries.scheduledTasks.map((task) => (
-                    <button
-                      key={`sched-${task.id}`}
-                      type="button"
-                      onClick={() => onOpenTaskDetail(task)}
-                      className={cn(
-                        'w-full rounded-lg border border-accent/20 bg-accent-soft/65 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent-soft',
-                        task.status === 'done' && 'opacity-60 line-through',
-                      )}
-                    >
-                      <span className="block text-[10px] font-semibold text-accent">
-                        แผนทำ
-                      </span>
-                      <span className="line-clamp-2 font-medium text-ink-primary">
-                        {task.title}
-                      </span>
-                    </button>
-                  ))}
+                  {entries.uniqueTasks.map(({ task, kind }) => {
+                    const isActivity =
+                      task.category === 'exam' ||
+                      task.category === 'lab' ||
+                      task.category === 'class_activity';
 
-                  {entries.deadlineTasks.map((task) => (
-                    <button
-                      key={`due-${task.id}`}
-                      type="button"
-                      onClick={() => onOpenTaskDetail(task)}
-                      className={cn(
-                        'w-full rounded-lg border border-[#ba7a61]/25 bg-[#f9ece6] px-2.5 py-1.5 text-left text-xs transition-colors hover:opacity-90',
-                        task.status === 'done' && 'opacity-60 line-through',
-                      )}
-                    >
-                      <span className="block text-[10px] font-semibold text-[#85513d]">
-                        ส่ง{task.dueTime ? ` · ${task.dueTime}` : ''}
-                      </span>
-                      <span className="line-clamp-2 font-medium text-ink-primary">
-                        {task.title}
-                      </span>
-                    </button>
-                  ))}
+                    if (kind === 'deadline') {
+                      return (
+                        <button
+                          key={`due-${task.id}`}
+                          type="button"
+                          onClick={() => onOpenTaskDetail(task)}
+                          className={cn(
+                            'w-full rounded-lg border border-[#ba7a61]/25 bg-[#f9ece6] px-2.5 py-1.5 text-left text-xs transition-colors hover:opacity-90',
+                            task.status === 'done' && 'opacity-60 line-through',
+                          )}
+                        >
+                          <span className="block text-[10px] font-semibold text-[#85513d]">
+                            ส่ง{task.dueTime ? ` · ${task.dueTime}` : ''}
+                          </span>
+                          <span className="line-clamp-2 font-medium text-ink-primary">
+                            {task.title}
+                          </span>
+                        </button>
+                      );
+                    }
+
+                    if (kind === 'both') {
+                      return (
+                        <button
+                          key={`both-${task.id}`}
+                          type="button"
+                          onClick={() => onOpenTaskDetail(task)}
+                          className={cn(
+                            'w-full rounded-lg border border-[#ba7a61]/35 bg-accent-soft/75 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent-soft',
+                            task.status === 'done' && 'opacity-60 line-through',
+                          )}
+                        >
+                          <span className="block text-[10px] font-semibold text-[#85513d]">
+                            แผนทำ + ส่ง{task.dueTime ? ` · ${task.dueTime}` : ''}
+                          </span>
+                          <span className="line-clamp-2 font-medium text-ink-primary">
+                            {task.title}
+                          </span>
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={`sched-${task.id}`}
+                        type="button"
+                        onClick={() => onOpenTaskDetail(task)}
+                        className={cn(
+                          'w-full rounded-lg border border-accent/20 bg-accent-soft/65 px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent-soft',
+                          task.status === 'done' && 'opacity-60 line-through',
+                        )}
+                      >
+                        <span className="block text-[10px] font-semibold text-accent">
+                          {isActivity ? getTaskCategoryLabel(task.category) : 'แผนทำ'}
+                          {task.dueTime ? ` · ${task.dueTime}` : ''}
+                        </span>
+                        <span className="line-clamp-2 font-medium text-ink-primary">
+                          {task.title}
+                        </span>
+                      </button>
+                    );
+                  })}
 
                   {entries.milestones.map((ms) => (
                     <Link
