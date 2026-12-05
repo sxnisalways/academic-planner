@@ -1,0 +1,58 @@
+:root {
+  /* Warm white & neutral paper surfaces */
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f6f3ee;
+  --color-surface-muted: #efece6;
+
+  /* Borders */
+  --color-border: #e6e1d8;
+  --color-border-subtle: #efece6;
+
+  /* Typography inks */
+  --color-ink-primary: #24221f;
+  --color-ink-secondary: #5d5851;
+  --color-ink-muted: #8b847a;
+
+  /* Sage primary accent */
+  --color-accent: #47665d;
+  --color-accent-hover: #3b554e;
+  --color-accent-soft: #e9f0ed;
+
+  /* Pastel subject & category accents */
+  --pastel-sage-bg: #e8f0ed;
+  --pastel-sage-text: #3e5c53;
+  --pastel-sage-dot: #5b8276;
+
+  --pastel-sky-bg: #e8f0f7;
+  --pastel-sky-text: #3b5b78;
+  --pastel-sky-dot: #5c84a8;
+
+  --pastel-lavender-bg: #efebf7;
+  --pastel-lavender-text: #5a4b78;
+  --pastel-lavender-dot: #7c6ca1;
+
+  --pastel-peach-bg: #f9ece6;
+  --pastel-peach-text: #85513d;
+  --pastel-peach-dot: #ba7a61;
+
+  --pastel-butter-bg: #f8f2df;
+  --pastel-butter-text: #7a6329;
+  --pastel-butter-dot: #b59543;
+
+  --pastel-rose-bg: #f7e9ec;
+  --pastel-rose-text: #7f4855;
+  --pastel-rose-dot: #b26e7e;
+
+  --pastel-stone-bg: #eceae4;
+  --pastel-stone-text: #58544d;
+  --pastel-stone-dot: #868076;
+
+  /* Restrained shadows */
+  --shadow-card: 0 1px 2px rgba(36, 34, 31, 0.04), 0 4px 12px rgba(36, 34, 31, 0.025);
+  --shadow-nav: 0 -1px 12px rgba(36, 34, 31, 0.05);
+
+  /* Mobile safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
