@@ -240,6 +240,23 @@ export function formatWeekRangeThai(
   return `${start.day} ${startMonthShort} ${startYear} – ${end.day} ${endMonthShort} ${endYear}`;
 }
 
+export function formatSemesterDateRange(
+  startDate?: ISODateString,
+  endDate?: ISODateString,
+  era: CalendarEra = 'BE',
+): string | null {
+  if (startDate && endDate) {
+    return formatWeekRangeThai(startDate, endDate, era);
+  }
+  if (startDate) {
+    return `เริ่ม ${formatThaiDate(startDate, { style: 'short', era })}`;
+  }
+  if (endDate) {
+    return `ถึง ${formatThaiDate(endDate, { style: 'short', era })}`;
+  }
+  return null;
+}
+
 export function getThaiGreeting(hour: number): string {
   if (hour >= 5 && hour < 12) {
     return 'สวัสดีตอนเช้า';

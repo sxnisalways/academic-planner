@@ -14,6 +14,7 @@ import {
   SettingsPage,
   SubjectsPage,
 } from '@/pages';
+import { toBuddhistYear } from '@/utils';
 
 function AppRoutes() {
   const dbStatus = useDatabaseReady();
@@ -26,6 +27,8 @@ function AppRoutes() {
   });
 
   const era = settings?.calendarEra ?? 'BE';
+  const defaultAcademicYear =
+    era === 'BE' ? toBuddhistYear(now.year) : now.year;
 
   return (
     <AppShell todayIso={now.isoDate} era={era} dbStatus={dbStatus}>
@@ -49,7 +52,12 @@ function AppRoutes() {
         />
         <Route
           path="/subjects"
-          element={<SubjectsPage counts={overview.counts} />}
+          element={
+            <SubjectsPage
+              era={era}
+              defaultAcademicYear={defaultAcademicYear}
+            />
+          }
         />
         <Route
           path="/projects"

@@ -41,7 +41,7 @@ export interface Semester {
 
 export interface Subject {
   id: string;
-  code: string;
+  code?: string;
   name: string;
   instructor?: string;
   credits?: number;
