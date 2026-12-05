@@ -21,10 +21,23 @@ export type TaskCategory =
   | 'project_task'
   | 'other';
 
-export type TaskStatus = 'todo' | 'in_progress' | 'done';
+export type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'done';
 export type TaskPriority = 'low' | 'medium' | 'high';
 export type ProjectStatus = 'planning' | 'active' | 'on_hold' | 'completed';
 export type MilestoneStatus = 'pending' | 'in_progress' | 'completed';
+
+export interface Semester {
+  id: string;
+  name: string;
+  academicYear: number;
+  term: string;
+  startDate?: ISODateString;
+  endDate?: ISODateString;
+  isCurrent: boolean;
+  isArchived: boolean;
+  createdAt: ISOTimestamp;
+  updatedAt: ISOTimestamp;
+}
 
 export interface Subject {
   id: string;
@@ -32,6 +45,9 @@ export interface Subject {
   name: string;
   instructor?: string;
   credits?: number;
+  /** References Semester.id in the semesters table */
+  semesterId?: string;
+  /** @deprecated Legacy free-text semester label preserved for v1 compatibility */
   semester?: string;
   color: PastelColorKey;
   notes?: string;
@@ -78,8 +94,11 @@ export interface Task {
   subjectId?: string;
   projectId?: string;
   milestoneId?: string;
+  /** Actual submission deadline date (YYYY-MM-DD in Asia/Bangkok) */
   dueDate?: ISODateString;
-  dueTime?: string; // HH:mm
+  /** Optional deadline time (HH:mm in Asia/Bangkok) */
+  dueTime?: string;
+  /** Planned date the user intends to work on the task (YYYY-MM-DD in Asia/Bangkok) */
   scheduledDate?: ISODateString;
   estimatedMinutes?: number;
   orderIndex: number;

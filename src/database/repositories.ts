@@ -3,9 +3,23 @@ import type {
   DatabaseStoreCounts,
   ISODateString,
   Milestone,
+  Semester,
+  Subject,
   Task,
+  TaskStatus,
 } from '@/types';
 import { APP_SETTINGS_ID, db, type AcademicPlannerDatabase } from './db';
+
+export interface CreateSemesterInput {
+  id?: string;
+  name: string;
+  academicYear: number;
+  term: string;
+  startDate?: ISODateString;
+  endDate?: ISODateString;
+  isCurrent?: boolean;
+  isArchived?: boolean;
+}
 
 export async function getAppSettings(
   database: AcademicPlannerDatabase = db,
@@ -16,8 +30,9 @@ export async function getAppSettings(
 export async function getDatabaseStoreCounts(
   database: AcademicPlannerDatabase = db,
 ): Promise<DatabaseStoreCounts> {
-  const [subjects, projects, milestones, tasks, subtasks, settings] =
+  const [semesters, subjects, projects, milestones, tasks, subtasks, settings] =
     await Promise.all([
+      database.semesters.count(),
       database.subjects.count(),
       database.projects.count(),
       database.milestones.count(),
@@ -27,6 +42,7 @@ export async function getDatabaseStoreCounts(
     ]);
 
   return {
+    semesters,
     subjects,
     projects,
     milestones,
@@ -34,6 +50,103 @@ export async function getDatabaseStoreCounts(
     subtasks,
     settings,
   };
+}
+
+export async function createSemester(
+  input: CreateSemesterInput,
+  database: AcademicPlannerDatabase = db,
+): Promise<Semester> {
+  const nowIso = new Date().toISOString();
+  const id =
+    input.id ??
+    (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `semester-${Date.now()}`);
+
+  const semester: Semester = {
+    id,
+    name: input.name,
+    academicYear: input.academicYear,
+    term: input.term,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    isCurrent: input.isCurrent ?? false,
+    isArchived: input.isArchived ?? false,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  await database.transaction('rw', database.semesters, async () => {
+    if (semester.isCurrent) {
+      const existing = await database.semesters.toArray();
+      for (const item of existing) {
+        if (item.isCurrent) {
+          await database.semesters.put({
+            ...item,
+            isCurrent: false,
+            updatedAt: nowIso,
+          });
+        }
+      }
+    }
+
+    await database.semesters.add(semester);
+  });
+
+  return semester;
+}
+
+export async function getSemesters(
+  options: { includeArchived?: boolean } = {},
+  database: AcademicPlannerDatabase = db,
+): Promise<Semester[]> {
+  const { includeArchived = false } = options;
+  const all = await database.semesters.toArray();
+
+  return all
+    .filter((semester) => includeArchived || !semester.isArchived)
+    .sort((a, b) => {
+      if (a.academicYear !== b.academicYear) {
+        return b.academicYear - a.academicYear;
+      }
+      const termDiff = b.term.localeCompare(a.term);
+      if (termDiff !== 0) {
+        return termDiff;
+      }
+      return a.name.localeCompare(b.name);
+    });
+}
+
+export async function getSemesterById(
+  id: string,
+  database: AcademicPlannerDatabase = db,
+): Promise<Semester | undefined> {
+  return database.semesters.get(id);
+}
+
+export async function getCurrentSemester(
+  database: AcademicPlannerDatabase = db,
+): Promise<Semester | undefined> {
+  const all = await database.semesters.toArray();
+  return all.find((semester) => semester.isCurrent && !semester.isArchived);
+}
+
+export async function getSubjectsBySemesterId(
+  semesterId: string,
+  database: AcademicPlannerDatabase = db,
+): Promise<Subject[]> {
+  const subjects = await database.subjects
+    .where('semesterId')
+    .equals(semesterId)
+    .toArray();
+
+  return subjects.sort((a, b) => {
+    const codeDiff = a.code.localeCompare(b.code);
+    if (codeDiff !== 0) {
+      return codeDiff;
+    }
+    return a.name.localeCompare(b.name);
+  });
 }
 
 function compareTasks(a: Task, b: Task): number {
@@ -48,6 +161,14 @@ function compareTasks(a: Task, b: Task): number {
     return timeA.localeCompare(timeB);
   }
   return a.orderIndex - b.orderIndex;
+}
+
+export async function getTasksByStatus(
+  status: TaskStatus,
+  database: AcademicPlannerDatabase = db,
+): Promise<Task[]> {
+  const tasks = await database.tasks.where('status').equals(status).toArray();
+  return tasks.sort(compareTasks);
 }
 
 export async function getTasksForDate(

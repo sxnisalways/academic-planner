@@ -49,6 +49,7 @@ export function SettingsPage({
   }, []);
 
   const storeEntries: Array<{ key: string; label: string; count: number }> = [
+    { key: 'semesters', label: 'ภาคการศึกษา (semesters)', count: counts.semesters },
     { key: 'subjects', label: 'รายวิชา (subjects)', count: counts.subjects },
     { key: 'projects', label: 'โปรเจกต์ (projects)', count: counts.projects },
     {

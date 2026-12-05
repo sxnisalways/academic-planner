@@ -34,6 +34,14 @@ async function runBootstrap(
   return database.transaction('rw', database.settings, async () => {
     const existing = await database.settings.get(APP_SETTINGS_ID);
     if (existing) {
+      if (existing.schemaVersion !== DATABASE_SCHEMA_VERSION) {
+        const synced: AppSettings = {
+          ...existing,
+          schemaVersion: DATABASE_SCHEMA_VERSION,
+        };
+        await database.settings.put(synced);
+        return synced;
+      }
       return existing;
     }
 

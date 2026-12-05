@@ -1,6 +1,7 @@
 export type StoragePersistenceState = 'granted' | 'not-granted' | 'unsupported';
 
 export interface DatabaseStoreCounts {
+  semesters: number;
   subjects: number;
   projects: number;
   milestones: number;

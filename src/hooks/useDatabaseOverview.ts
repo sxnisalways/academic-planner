@@ -24,6 +24,7 @@ export interface DatabaseOverviewData {
 }
 
 const EMPTY_COUNTS: DatabaseStoreCounts = {
+  semesters: 0,
   subjects: 0,
   projects: 0,
   milestones: 0,
